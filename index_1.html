@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cuatro Listas — Gestión del tiempo</title>
+<meta name="theme-color" content="#eef1ea">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Cuatro%20Listas","short_name":"4%20Listas","start_url":".","display":"standalone","background_color":"%23eef1ea","theme_color":"%23eef1ea","icons":[{"src":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20fill%3D%27%23eef1ea%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2748%27%20width%3D%27124%27%20height%3D%2722%27%20fill%3D%27%23f5d547%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2792%27%20width%3D%2792%27%20height%3D%278%27%20fill%3D%27%231e2a22%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%27116%27%20width%3D%2792%27%20height%3D%278%27%20fill%3D%27%231e2a22%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%27140%27%20width%3D%2760%27%20height%3D%278%27%20fill%3D%27%23a9b3a6%27%2F%3E%3C%2Fsvg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20fill%3D%27%23eef1ea%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2748%27%20width%3D%27124%27%20height%3D%2722%27%20fill%3D%27%23f5d547%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2792%27%20width%3D%2792%27%20height%3D%278%27%20fill%3D%27%231e2a22%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%27116%27%20width%3D%2792%27%20height%3D%278%27%20fill%3D%27%231e2a22%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%27140%27%20width%3D%2760%27%20height%3D%278%27%20fill%3D%27%23a9b3a6%27%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{
+  --paper:#eef1ea; --grid:#dde3d6; --ficha:#fbfcf8; --linea:#c9d1c2;
+  --ink:#1e2a22; --ink-soft:#5c6b5f; --ink-mute:#8a9689;
+  --marca:#f5d547;      /* resaltador: importante */
+  --lapiz-rojo:#bd3f2c; /* lapiz rojo: urgente */
+  --tic:#3e7a54;        /* tic verde: hecho */
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --r:3px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#161d19; --grid:#212b25; --ficha:#1c2520; --linea:#334036;
+    --ink:#e7ede6; --ink-soft:#a8b4a8; --ink-mute:#7d8a7e;
+    --marca:#f5d547; --lapiz-rojo:#e3705c; --tic:#68b184;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans); color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px; background-position:-1px -1px;
+  -webkit-text-size-adjust:100%; line-height:1.45;
+  padding-bottom:86px;
+}
+.wrap{max-width:600px;margin:0 auto;padding:0 14px}
+header{padding:18px 0 10px}
+.marca-app{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute)}
+h1{font-family:var(--serif);font-size:25px;font-weight:400;margin:2px 0 0;letter-spacing:-.01em}
+.fecha{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-top:4px}
+.norte-strip{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);border-left:2px solid var(--linea);padding-left:8px;margin-top:10px}
+.rot{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);margin:22px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rot .n{color:var(--ink-mute)}
+.ficha{background:var(--ficha);border:1px solid var(--linea);border-radius:var(--r);padding:12px 13px;margin-bottom:8px}
+.tarea{display:flex;gap:11px;align-items:flex-start}
+.tarea .cuerpo{flex:1;min-width:0}
+.tarea .txt{overflow-wrap:anywhere}
+.meta{font-family:var(--mono);font-size:11px;color:var(--ink-mute);margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.caja{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:26px;height:26px;border:1.6px solid var(--ink-soft);border-radius:2px;background:transparent;cursor:pointer;position:relative;margin:0}
+.caja:hover{border-color:var(--ink)}
+.caja:checked{border-color:var(--tic)}
+.caja:checked::after{content:"";position:absolute;left:6px;top:2px;width:11px;height:17px;border-right:2.6px solid var(--tic);border-bottom:2.6px solid var(--tic);transform:rotate(38deg)}
+.caja:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--lapiz-rojo);outline-offset:2px}
+.hecha .txt{color:var(--ink-mute);text-decoration:line-through}
+/* prioridad del dia: resaltador */
+.f-prio1{border-color:var(--ink);border-width:1.5px}
+.f-prio1 .txt{font-family:var(--serif);font-size:19px;line-height:1.3;position:relative;display:inline}
+.f-prio1 .txt::after{content:"";position:absolute;left:-3px;right:-5px;top:14%;bottom:8%;background:var(--marca);mix-blend-mode:multiply;border-radius:2px 7px 3px 8px;transform:rotate(-.5deg);pointer-events:none}
+.f-prio1.hecha .txt::after{opacity:.4}
+@media (prefers-color-scheme:dark){.f-prio1 .txt::after{mix-blend-mode:normal;background:rgba(245,213,71,.22)}}
+.f-obj .txt{font-size:16px}
+.slot{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:5px}
+/* botones */
+button{font-family:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--linea);border-radius:var(--r);padding:8px 12px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--ink-soft)}
+button.principal{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.mini{font-family:var(--mono);font-size:11px;padding:5px 8px;min-height:30px;color:var(--ink-soft);border-color:transparent;text-decoration:underline;text-underline-offset:2px}
+button.mini:hover{color:var(--ink);border-color:transparent}
+button.mini.rojo:hover{color:var(--lapiz-rojo)}
+.acciones{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+.vacio{border:1px dashed var(--linea);border-radius:var(--r);padding:18px 14px;text-align:left;background:transparent}
+.vacio p{font-family:var(--serif);font-size:17px;margin:0 0 10px;color:var(--ink-soft)}
+.cerrado{border:1px dashed var(--linea);border-radius:var(--r);padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cerrado .t{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.aviso{border-left:3px solid var(--lapiz-rojo);background:var(--ficha);border-radius:0 var(--r) var(--r) 0;padding:11px 12px;margin:14px 0;font-size:14px}
+.nota{font-size:12.5px;color:var(--ink-soft);margin:8px 0 0}
+/* captura */
+.captura{background:var(--ficha);border:1.5px solid var(--linea);border-radius:var(--r);padding:10px;margin-bottom:10px}
+.captura input[type=text],.captura select,input[type=text],select,textarea{font-family:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--linea);border-radius:2px;padding:9px 10px;width:100%}
+.fila{display:flex;gap:6px;margin-top:6px}
+.fila select{flex:1;min-width:0}
+.fila button{flex:0 0 auto}
+.chips{display:flex;gap:6px;margin-top:6px}
+.chip{font-family:var(--mono);font-size:11px;padding:5px 9px;border:1px solid var(--linea);border-radius:99px;cursor:pointer;min-height:0;color:var(--ink-soft)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* cuadrante */
+.cuad{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.q{border:1px solid var(--linea);border-radius:var(--r);padding:10px;background:var(--ficha);min-height:110px}
+.q h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;margin:0;color:var(--ink)}
+.q .guia{font-size:12px;color:var(--ink-soft);margin:5px 0 8px;line-height:1.35}
+.q ul{list-style:none;margin:0;padding:0}
+.q li{font-size:13.5px;padding:6px 0;border-top:1px solid var(--grid);overflow-wrap:anywhere}
+.q-iu{border-color:var(--lapiz-rojo)}
+.q-in{border-color:var(--ink);border-width:1.5px;box-shadow:inset 0 3px 0 var(--marca)}
+.eje{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);text-align:center;margin-top:6px}
+.clasif{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+/* registro */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{background:var(--ficha);border:1px solid var(--linea);border-radius:var(--r);padding:10px}
+.stat b{display:block;font-family:var(--serif);font-size:26px;font-weight:400}
+.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute)}
+.dia-rot{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);margin:16px 0 6px;border-bottom:1px solid var(--linea);padding-bottom:4px}
+.reg{display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px dotted var(--grid)}
+.reg .tic{color:var(--tic);font-family:var(--mono);flex:0 0 auto}
+.estrella{border:none;padding:2px 4px;min-height:0;font-size:15px;line-height:1;color:var(--ink-mute);background:none}
+.estrella[aria-pressed=true]{color:var(--marca);text-shadow:0 0 1px var(--ink-soft)}
+/* pregunta de cierre */
+.pregunta{font-family:var(--serif);font-size:23px;line-height:1.3;margin:6px 0 14px}
+.norte-grid label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);margin:10px 0 4px}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{border:none;border-radius:0;border-top:2.5px solid transparent;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);padding:11px 2px 12px;min-height:52px}
+nav button[aria-current=page]{color:var(--ink);border-top-color:var(--marca);background:var(--ficha)}
+nav .pin{display:block;font-family:var(--sans);font-size:16px;line-height:1.1;margin-bottom:3px}
+/* modal */
+.fondo{position:fixed;inset:0;background:rgba(20,28,22,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:var(--paper);border:1px solid var(--ink);border-radius:var(--r) var(--r) 0 0;width:100%;max-width:600px;max-height:88vh;overflow:auto;padding:16px}
+.modal h2{font-family:var(--serif);font-weight:400;font-size:20px;margin:0 0 2px}
+.op{display:block;width:100%;text-align:left;border:1px solid var(--linea);background:var(--ficha);margin-bottom:6px;padding:11px}
+.op .et{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);display:block;margin-bottom:3px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:60;background:var(--ink);color:var(--paper);border-radius:var(--r);padding:10px 12px;display:none;gap:12px;align-items:center;font-size:13.5px;max-width:92vw}
+#toast button{color:var(--marca);border:none;text-decoration:underline;font-size:13px;padding:2px 4px;min-height:0}
+.oculto{display:none!important}
+@media (prefers-reduced-motion:no-preference){.ficha{transition:border-color .12s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca-app">Cuatro listas · todas · prioridades · hoy · realizadas</div>
+    <h1 id="titulo">Hoy</h1>
+    <div class="fecha" id="fecha"></div>
+    <div class="norte-strip oculto" id="norteStrip"></div>
+  </header>
+  <main id="vista" aria-live="polite"></main>
+</div>
+
+<nav aria-label="Secciones">
+  <div class="nav-in">
+    <button data-ir="hoy"><span class="pin">▣</span>Hoy</button>
+    <button data-ir="cuadrante"><span class="pin">⊞</span>Cuadrante</button>
+    <button data-ir="todas"><span class="pin">≡</span>Todas</button>
+    <button data-ir="cierre"><span class="pin">◐</span>Cierre</button>
+    <button data-ir="registro"><span class="pin">✓</span>Registro</button>
+  </div>
+</nav>
+
+<div id="toast" role="status"><span id="toastTxt"></span><button id="toastUndo" type="button">Deshacer</button></div>
+<div id="modalHost"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Cuatro Listas — implementación del método del documento
+   "GESTION_DEL_TIEMPO.docx" (cuatro listas + matriz Eisenhower
+   + ritual de cierre del día). Sin servidor, sin internet.
+   ============================================================ */
+
+const CLAVE = "cuatro-listas.v1";
+
+/* ---------- almacenamiento (localStorage → host → memoria) ---------- */
+const Almacen = (() => {
+  let modo = "memoria", mem = null;
+  try { localStorage.setItem("cl.probe","1"); localStorage.removeItem("cl.probe"); modo = "local"; } catch(e){}
+  if (modo === "memoria" && typeof window.storage === "object" && window.storage && typeof window.storage.get === "function") modo = "host";
+  return {
+    modo,
+    async leer(){
+      try{
+        if (modo === "local"){ const r = localStorage.getItem(CLAVE); return r ? JSON.parse(r) : null; }
+        if (modo === "host"){ const r = await window.storage.get(CLAVE); return r && r.value ? JSON.parse(r.value) : null; }
+      }catch(e){ return null; }
+      return mem;
+    },
+    async escribir(v){
+      const s = JSON.stringify(v);
+      try{
+        if (modo === "local"){ localStorage.setItem(CLAVE, s); return true; }
+        if (modo === "host"){ await window.storage.set(CLAVE, s); return true; }
+      }catch(e){ return false; }
+      mem = v; return true;
+    }
+  };
+})();
+
+/* ---------- estado ---------- */
+function estadoInicial(){
+  return {
+    v: 1,
+    tareas: [],
+    cats: ["Licitaciones / TDR","Cotizaciones","Marcas y distribuidores","Reportes a Gerencia","Administrativo","Personal"],
+    norte: { semana:"", mes:"", trimestre:"" },
+    destinoCaptura: "hoy",
+    verEntrantes: false,
+    verTodas: false
+  };
+}
+let S = estadoInicial();
+let vista = "hoy";
+let ultimaAccion = null;
+
+/* ---------- utilidades ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const hoyISO = () => iso(new Date());
+const mananaISO = () => { const d = new Date(); d.setDate(d.getDate()+1); return iso(d); };
+function fechaLarga(s){
+  const [a,m,d] = s.split("-").map(Number);
+  const f = new Date(a, m-1, d);
+  return f.toLocaleDateString("es-PE", { weekday:"long", day:"numeric", month:"long" });
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const T = id => S.tareas.find(t => t.id === id);
+
+let pendienteGuardar = null;
+function guardar(){
+  clearTimeout(pendienteGuardar);
+  pendienteGuardar = setTimeout(() => { Almacen.escribir(S); }, 120);
+}
+
+/* ---------- selectores ---------- */
+const prioridadesDe = dia => S.tareas.filter(t => t.prio > 0 && t.dia === dia && t.estado !== "descartada").sort((a,b) => a.prio - b.prio);
+const entrantes     = () => S.tareas.filter(t => t.estado === "hoy" && !t.prio);
+const listaTodas    = () => S.tareas.filter(t => t.estado === "todas");
+const hechas        = () => S.tareas.filter(t => t.estado === "hecha");
+const descartadas   = () => S.tareas.filter(t => t.estado === "descartada");
+const arrastre      = () => S.tareas.filter(t => t.prio > 0 && t.dia && t.dia < hoyISO() && t.estado !== "hecha" && t.estado !== "descartada");
+const sinClasificar = () => S.tareas.filter(t => (t.estado === "todas" || t.estado === "hoy") && (t.imp === null || t.urg === null));
+function slotLibre(dia, slot){ return !S.tareas.some(t => t.dia === dia && t.prio === slot && t.estado !== "descartada"); }
+
+/* ---------- acciones ---------- */
+function agregar(texto, cat, destino){
+  texto = (texto||"").trim(); if(!texto) return null;
+  const t = { id:uid(), texto, cat: cat||"", imp:null, urg:null, estado: destino==="todas" ? "todas" : "hoy",
+              prio:0, dia:null, creado:new Date().toISOString(), hechaEn:null, avanza:false };
+  S.tareas.unshift(t); guardar(); return t;
+}
+function completar(id){
+  const t = T(id); if(!t) return;
+  ultimaAccion = { tipo:"completar", id, antes:{ estado:t.estado, hechaEn:t.hechaEn, avanza:t.avanza } };
+  t.estadoPrev = t.estado; t.estado = "hecha"; t.hechaEn = new Date().toISOString();
+  if (t.prio > 0) t.avanza = true;
+  guardar(); pintar();
+  aviso(t.prio === 1 ? "Prioridad cerrada. Ese día ya valió la pena." : "Anotada en realizadas.");
+}
+function revertir(){
+  if(!ultimaAccion) return;
+  const t = T(ultimaAccion.id);
+  if (t && ultimaAccion.tipo === "completar") Object.assign(t, ultimaAccion.antes);
+  ultimaAccion = null; guardar(); pintar(); ocultarAviso();
+}
+function asignarPrio(id, slot, dia){
+  const t = T(id); if(!t) return false;
+  if(!slotLibre(dia, slot)) return false;
+  t.prio = slot; t.dia = dia; t.estado = "hoy";
+  if (slot === 1 && t.imp === null) t.imp = true;
+  guardar(); return true;
+}
+function quitarPrio(id){ const t=T(id); if(!t) return; t.prio=0; t.dia=null; guardar(); pintar(); }
+function moverA(id, estado){ const t=T(id); if(!t) return; t.estado=estado; t.prio=0; t.dia=null; guardar(); pintar(); }
+function clasificar(id, campo, valor){ const t=T(id); if(!t) return; t[campo]=valor; guardar(); pintar(); }
+function alternarAvanza(id){ const t=T(id); if(!t) return; t.avanza = !t.avanza; guardar(); pintar(); }
+
+/* ---------- avisos ---------- */
+let tToast;
+function aviso(txt, conUndo){
+  const c = document.getElementById("toast");
+  document.getElementById("toastTxt").textContent = txt;
+  document.getElementById("toastUndo").style.display = (conUndo === false ? "none" : "inline");
+  c.style.display = "flex";
+  clearTimeout(tToast); tToast = setTimeout(ocultarAviso, 5000);
+}
+function ocultarAviso(){ document.getElementById("toast").style.display = "none"; }
+
+/* ---------- fragmentos ---------- */
+function fichaPrio(t){
+  const et = t.prio === 1 ? "La prioridad" : "Objetivo del día";
+  const cls = "ficha " + (t.prio === 1 ? "f-prio1" : "f-obj") + (t.estado === "hecha" ? " hecha" : "");
+  return `<div class="${cls}">
+    <div class="slot">${et}</div>
+    <div class="tarea">
+      <input class="caja" type="checkbox" data-completar="${t.id}" ${t.estado==="hecha"?"checked":""} aria-label="Marcar como hecha: ${esc(t.texto)}">
+      <div class="cuerpo">
+        <div class="txt"><span>${esc(t.texto)}</span></div>
+        <div class="meta">${t.cat?esc(t.cat):""}${t.estado!=="hecha"?`<button class="mini" data-quitar="${t.id}">quitar de prioridades</button>`:""}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function fichaSimple(t, acciones){
+  return `<div class="ficha ${t.estado==="hecha"?"hecha":""}">
+    <div class="tarea">
+      <input class="caja" type="checkbox" data-completar="${t.id}" ${t.estado==="hecha"?"checked":""} aria-label="Marcar como hecha: ${esc(t.texto)}">
+      <div class="cuerpo">
+        <div class="txt">${esc(t.texto)}</div>
+        <div class="meta">${t.cat?esc(t.cat):"sin categoría"}${t.creado && t.creado.slice(0,10)!==hoyISO()?` · desde ${t.creado.slice(0,10)}`:""}</div>
+        <div class="acciones">${acciones||""}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function bloqueCaptura(){
+  const ops = S.cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  return `<div class="captura">
+    <input type="text" id="capTxt" placeholder="Anota lo que acaba de aparecer…" autocomplete="off">
+    <div class="fila">
+      <select id="capCat" aria-label="Categoría"><option value="">sin categoría</option>${ops}<option value="__nueva">+ nueva categoría…</option></select>
+      <button class="principal" id="capBtn" type="button">Anotar</button>
+    </div>
+    <div class="chips" role="group" aria-label="Destino">
+      <button class="chip" data-destino="hoy" aria-pressed="${S.destinoCaptura==="hoy"}">→ lista hoy</button>
+      <button class="chip" data-destino="todas" aria-pressed="${S.destinoCaptura==="todas"}">→ lista todas</button>
+    </div>
+  </div>`;
+}
+function accionesTarea(t, ctx){
+  const a = [];
+  if (ctx !== "prio") a.push(`<button class="mini" data-prio="${t.id}">a prioridades</button>`);
+  if (t.estado === "todas") a.push(`<button class="mini" data-mover="${t.id}|hoy">traer a hoy</button>`);
+  if (t.estado === "hoy") a.push(`<button class="mini" data-mover="${t.id}|todas">devolver a todas</button>`);
+  a.push(`<button class="mini rojo" data-mover="${t.id}|descartada">descartar</button>`);
+  return a.join("");
+}
+
+/* ---------- vista: HOY ---------- */
+function vistaHoy(){
+  const hoy = hoyISO();
+  const p = prioridadesDe(hoy);
+  const p1 = p.find(t => t.prio === 1);
+  const objs = p.filter(t => t.prio > 1);
+  const ent = entrantes();
+  const arr = arrastre();
+  let h = "";
+
+  if (arr.length){
+    h += `<div class="aviso"><b>${arr.length} prioridad${arr.length>1?"es":""} sin cerrar de días anteriores.</b>
+      <div class="acciones">${arr.map(t=>`<button class="mini" data-rehoy="${t.id}">traer «${esc(t.texto.slice(0,28))}» a hoy</button>`).join("")}</div></div>`;
+  }
+
+  h += `<div class="rot">Prioridades <span class="n">${p.filter(t=>t.estado==="hecha").length}/${p.length||3}</span></div>`;
+  if (p1) h += fichaPrio(p1);
+  else h += `<div class="vacio"><p>Todavía no elegiste la prioridad de hoy.</p>
+      <button class="principal" data-elegir="1|${hoy}" type="button">Elegir la prioridad de hoy</button></div>`;
+
+  if (p1 && p1.estado !== "hecha" && objs.length && !S.verObjs){
+    h += `<div class="cerrado"><span class="t">${objs.length} objetivo${objs.length>1?"s":""} del día en espera — primero la prioridad</span>
+      <button class="mini" data-verobjs="1">ver igual</button></div>`;
+  } else {
+    objs.forEach(t => h += fichaPrio(t));
+    if (p1){
+      for (let s = 2; s <= 3; s++){
+        if (slotLibre(hoy, s)) h += `<div class="cerrado"><span class="t">objetivo del día ${s-1} libre</span>
+          <button class="mini" data-elegir="${s}|${hoy}">elegir</button></div>`;
+      }
+    }
+  }
+
+  h += `<div class="rot">Lista hoy — entrantes <span class="n">${ent.length}</span></div>`;
+  h += bloqueCaptura();
+  if (p1 && p1.estado !== "hecha" && ent.length && !S.verEntrantes){
+    h += `<div class="cerrado"><span class="t">${ent.length} tarea${ent.length>1?"s":""} esperando el bloque de la tarde</span>
+      <button class="mini" data-verent="1">ver ahora</button></div>
+      <p class="nota">Están guardadas. El documento propone resolverlas juntas, por categorías, en un bloque de un par de horas hacia el final del día.</p>`;
+  } else if (!ent.length){
+    h += `<p class="nota">Nada entrante. Cuando algo aparezca, anótalo arriba y sigue con lo tuyo.</p>`;
+  } else {
+    const grupos = {};
+    ent.forEach(t => { const k = t.cat || "sin categoría"; (grupos[k] = grupos[k] || []).push(t); });
+    Object.keys(grupos).sort().forEach(k => {
+      h += `<div class="rot" style="margin-top:14px">${esc(k)} <span class="n">${grupos[k].length}</span></div>`;
+      grupos[k].forEach(t => h += fichaSimple(t, accionesTarea(t, "hoy")));
+    });
+    h += `<p class="nota">Atácalas por bloques de categoría, no una por una salteando de tema.</p>`;
+  }
+  return h;
+}
+
+/* ---------- vista: CUADRANTE ---------- */
+function vistaCuadrante(){
+  const sc = sinClasificar();
+  let h = `<p class="nota">Urgencia e importancia no son lo mismo. Clasifica y trabaja el mayor tiempo posible en <b>importante / no urgente</b>: de ahí salen tus prioridades.</p>`;
+
+  h += `<div class="rot">Sin clasificar <span class="n">${sc.length}</span></div>`;
+  if (!sc.length) h += `<p class="nota">Todo clasificado.</p>`;
+  sc.slice(0,12).forEach(t => {
+    h += `<div class="ficha"><div class="txt">${esc(t.texto)}</div>
+      <div class="meta">${t.cat?esc(t.cat):"sin categoría"}</div>
+      <div class="clasif" role="group" aria-label="Clasificar ${esc(t.texto)}">
+        <button class="chip" data-cl="${t.id}|imp|1" aria-pressed="${t.imp===true}">importante</button>
+        <button class="chip" data-cl="${t.id}|imp|0" aria-pressed="${t.imp===false}">no importante</button>
+        <button class="chip" data-cl="${t.id}|urg|1" aria-pressed="${t.urg===true}">urgente</button>
+        <button class="chip" data-cl="${t.id}|urg|0" aria-pressed="${t.urg===false}">no urgente</button>
+      </div></div>`;
+  });
+  if (sc.length > 12) h += `<p class="nota">Se muestran 12 de ${sc.length} para no abrumar. Clasifica estas y aparecerán las siguientes.</p>`;
+
+  const q = (imp,urg) => S.tareas.filter(t => (t.estado==="todas"||t.estado==="hoy") && t.imp===imp && t.urg===urg);
+  const li = arr => arr.length ? `<ul>${arr.map(t=>`<li>${esc(t.texto)}
+      <div class="acciones">
+        <button class="mini" data-prio="${t.id}">a prioridades</button>
+        ${t.estado==="todas"?`<button class="mini" data-mover="${t.id}|hoy">a hoy</button>`:`<button class="mini" data-mover="${t.id}|todas">aplazar</button>`}
+        <button class="mini rojo" data-mover="${t.id}|descartada">descartar</button>
+      </div></li>`).join("")}</ul>` : `<p class="nota" style="margin:0">—</p>`;
+
+  h += `<div class="rot">La matriz</div>
+  <div class="cuad">
+    <div class="q q-in"><h3>Importante · no urgente</h3><div class="guia">La zona mágica. Vive acá.</div>${li(q(true,false))}</div>
+    <div class="q q-iu"><h3>Importante · urgente</h3><div class="guia">Hazla ya, y evita que lo importante vuelva a llegar a este estado.</div>${li(q(true,true))}</div>
+    <div class="q"><h3>No importante · urgente</h3><div class="guia">Delega o aplaza sin remordimientos.</div>${li(q(false,true))}</div>
+    <div class="q"><h3>No importante · no urgente</h3><div class="guia">Pasa de ellas.</div>${li(q(false,false))}</div>
+  </div>
+  <div class="eje">← menos urgente · más urgente →</div>`;
+  return h;
+}
+
+/* ---------- vista: TODAS ---------- */
+function vistaTodas(){
+  if (!S.verTodas){
+    return `<div class="vacio">
+      <p>Esta lista no está hecha para mirarla.</p>
+      <p class="nota" style="font-family:var(--sans);font-size:13px">Es el volcado de todo lo que querrías, deberías o podrías hacer: existe para que no dé vueltas en tu cabeza. Tenerla a la vista todo el día solo genera ansiedad. Ábrela cuando vengas a <b>elegir</b>, no cuando quieras sentirte productivo.</p>
+      <div class="acciones" style="margin-top:12px">
+        <button class="principal" data-abrirtodas="1" type="button">Abrir para elegir</button>
+      </div>
+      <p class="nota">Contiene ${listaTodas().length} tarea${listaTodas().length===1?"":"s"}.</p>
+    </div>` + bloqueCaptura();
+  }
+  const l = listaTodas();
+  let h = bloqueCaptura();
+  h += `<div class="rot">Lista todas <span class="n">${l.length}</span><button class="mini" data-cerrartodas="1">cerrar la lista</button></div>`;
+  if (!l.length) h += `<p class="nota">Vacía. Usa el campo de arriba con destino «lista todas» para el volcado.</p>`;
+  l.forEach(t => h += fichaSimple(t, accionesTarea(t, "todas")));
+  return h;
+}
+
+/* ---------- vista: CIERRE ---------- */
+function vistaCierre(){
+  const man = mananaISO(), hoy = hoyISO();
+  const pm = prioridadesDe(man), ph = prioridadesDe(hoy);
+  const hoyHechas = hechas().filter(t => (t.hechaEn||"").slice(0,10) === hoy);
+  let h = `<p class="pregunta">Si mañana solo pudieras hacer una cosa, ¿cuál sería?</p>`;
+
+  const p1 = pm.find(t => t.prio === 1);
+  if (p1){
+    h += `<div class="ficha f-prio1"><div class="slot">Mañana empiezas por</div>
+      <div class="txt"><span>${esc(p1.texto)}</span></div>
+      <div class="meta"><button class="mini" data-quitar="${p1.id}">cambiarla</button></div></div>`;
+    for (let s = 2; s <= 3; s++){
+      const o = pm.find(t => t.prio === s);
+      if (o) h += `<div class="ficha f-obj"><div class="slot">Objetivo del día ${s-1}</div><div class="txt">${esc(o.texto)}</div>
+        <div class="meta"><button class="mini" data-quitar="${o.id}">cambiar</button></div></div>`;
+      else h += `<div class="cerrado"><span class="t">objetivo del día ${s-1} sin definir</span><button class="mini" data-elegir="${s}|${man}">elegir</button></div>`;
+    }
+  } else {
+    h += `<div class="vacio"><p>Decidirlo hoy es lo que hace que mañana no improvises.</p>
+      <button class="principal" data-elegir="1|${man}" type="button">Elegir la prioridad de mañana</button></div>`;
+  }
+
+  h += `<div class="rot">Cómo cerró hoy</div>
+  <div class="stats">
+    <div class="stat"><b>${ph.filter(t=>t.estado==="hecha").length}/${ph.length}</b><span>prioridades</span></div>
+    <div class="stat"><b>${hoyHechas.filter(t=>!t.prio).length}</b><span>entrantes resueltas</span></div>
+    <div class="stat"><b>${hoyHechas.length}</b><span>total del día</span></div>
+  </div>`;
+  h += ph.length && ph.filter(t=>t.estado==="hecha").length === ph.length
+    ? `<p class="nota">Cerraste todo lo que te comprometiste a hacer. Eso es un día eficaz, no un día ocupado.</p>`
+    : `<p class="nota">Lo que quede sin cerrar no desaparece: lo verás mañana en el aviso de arrastre.</p>`;
+
+  h += `<div class="rot">Tu norte — para decidir qué es importante</div>
+  <div class="norte-grid ficha">
+    <label for="nSem">Prioridad de la semana</label><input type="text" id="nSem" value="${esc(S.norte.semana)}" data-norte="semana">
+    <label for="nMes">Prioridad del mes</label><input type="text" id="nMes" value="${esc(S.norte.mes)}" data-norte="mes">
+    <label for="nTri">Prioridad del trimestre</label><input type="text" id="nTri" value="${esc(S.norte.trimestre)}" data-norte="trimestre">
+  </div>
+  <p class="nota">Una tarea es importante si te acerca a esto. Si no, probablemente solo sea urgente.</p>`;
+  return h;
+}
+
+/* ---------- vista: REGISTRO ---------- */
+function vistaRegistro(){
+  const hs = hechas().slice().sort((a,b) => (b.hechaEn||"").localeCompare(a.hechaEn||""));
+  const hoy = hoyISO();
+  const hace7 = (() => { const d = new Date(); d.setDate(d.getDate()-6); return iso(d); })();
+  const sem = hs.filter(t => (t.hechaEn||"").slice(0,10) >= hace7);
+  const av = sem.filter(t => t.avanza).length;
+  const pct = sem.length ? Math.round(av / sem.length * 100) : 0;
+
+  let racha = 0;
+  for (let i = 0; i < 400; i++){
+    const d = new Date(); d.setDate(d.getDate()-i); const k = iso(d);
+    const p1 = S.tareas.find(t => t.dia === k && t.prio === 1);
+    if (p1 && p1.estado === "hecha") racha++;
+    else if (i === 0) continue;
+    else break;
+  }
+
+  let h = `<div class="stats">
+    <div class="stat"><b>${hs.filter(t=>(t.hechaEn||"").slice(0,10)===hoy).length}</b><span>hoy</span></div>
+    <div class="stat"><b>${sem.length}</b><span>últimos 7 días</span></div>
+    <div class="stat"><b>${racha}</b><span>días con prioridad cerrada</span></div>
+  </div>
+  <p class="nota">De las ${sem.length} tareas de la semana, ${av} avanzaron tus objetivos (${pct}%). El resto fue trabajo superficial. Marca la estrella si alguna entrante sí valió la pena.</p>`;
+
+  if (!hs.length) h += `<div class="vacio"><p>Nada aquí todavía. Esta lista nunca se borra: es la prueba de que avanzaste.</p></div>`;
+
+  let dia = null;
+  hs.slice(0,150).forEach(t => {
+    const d = (t.hechaEn||"").slice(0,10);
+    if (d !== dia){ dia = d; h += `<div class="dia-rot">${d===hoy?"hoy · ":""}${esc(fechaLarga(d))}</div>`; }
+    h += `<div class="reg"><span class="tic">✓</span>
+      <span style="flex:1;overflow-wrap:anywhere">${esc(t.texto)}${t.prio===1?" <b>· prioridad</b>":t.prio>1?" · objetivo":""}
+        <span class="meta" style="margin:2px 0 0">${t.cat?esc(t.cat):"sin categoría"}</span></span>
+      <button class="estrella" data-av="${t.id}" aria-pressed="${!!t.avanza}" title="Avanzó mis objetivos">★</button></div>`;
+  });
+
+  h += `<div class="rot">Respaldo</div>
+  <div class="ficha">
+    <p class="nota" style="margin-top:0">Los datos viven solo en este navegador (${Almacen.modo === "local" ? "guardado activo" : Almacen.modo === "host" ? "guardado en el visor de Claude" : "⚠ sin guardado: al cerrar se pierde, descarga el archivo y ábrelo en tu navegador"}). No hay nube ni sincronización: para pasar de PC a celular usa el respaldo.</p>
+    <div class="acciones">
+      <button type="button" id="btnExp">Exportar respaldo (.json)</button>
+      <button type="button" id="btnImp">Importar respaldo</button>
+    </div>
+    <input type="file" id="fileImp" accept="application/json,.json" class="oculto">
+  </div>`;
+  if (descartadas().length){
+    h += `<div class="rot">Descartadas <span class="n">${descartadas().length}</span></div>
+    <p class="nota">No se borran, solo se apartan.</p>`;
+    descartadas().slice(0,40).forEach(t => h += `<div class="reg"><span class="tic" style="color:var(--ink-mute)">—</span>
+      <span style="flex:1">${esc(t.texto)}</span><button class="mini" data-mover="${t.id}|todas">recuperar</button></div>`);
+  }
+  return h;
+}
+
+/* ---------- modal de selección ---------- */
+function abrirSelector(slot, dia){
+  const usadas = new Set(prioridadesDe(dia).map(t => t.id));
+  const cand = S.tareas.filter(t => (t.estado === "todas" || t.estado === "hoy") && !usadas.has(t.id) && t.prio === 0);
+  const magica = cand.filter(t => t.imp === true && t.urg === false);
+  const impurg = cand.filter(t => t.imp === true && t.urg === true);
+  const resto  = cand.filter(t => !(t.imp === true && (t.urg === true || t.urg === false)));
+  const et = slot === 1 ? "la prioridad" : `el objetivo del día ${slot-1}`;
+  const cuando = dia === hoyISO() ? "de hoy" : dia === mananaISO() ? "de mañana" : `del ${dia}`;
+
+  const grupo = (titulo, arr) => arr.length ? `<div class="rot">${titulo} <span class="n">${arr.length}</span></div>` +
+    arr.slice(0,25).map(t => `<button class="op" data-sel="${t.id}"><span class="et">${t.cat?esc(t.cat):"sin categoría"}</span>${esc(t.texto)}</button>`).join("") : "";
+
+  const host = document.getElementById("modalHost");
+  host.innerHTML = `<div class="fondo" id="fondo"><div class="modal" role="dialog" aria-modal="true" aria-label="Elegir ${et}">
+    <h2>Elegir ${et} ${cuando}</h2>
+    <p class="nota" style="margin-bottom:12px">¿Qué tienes que hacer para sentir que el día fue realmente eficaz?</p>
+    <input type="text" id="selNueva" placeholder="Escribe una tarea nueva…" autocomplete="off">
+    <div class="acciones" style="margin:8px 0 4px"><button class="principal" id="selNuevaBtn" type="button">Usar esta</button>
+      <button class="mini" id="selCerrar" type="button">cancelar</button></div>
+    ${grupo("Importante · no urgente — la zona mágica", magica)}
+    ${grupo("Importante · urgente", impurg)}
+    ${grupo("Sin clasificar y otras", resto)}
+    ${!cand.length ? `<p class="nota">No hay tareas en tus listas todavía. Escribe una arriba.</p>` : ""}
+  </div></div>`;
+
+  const cerrar = () => { host.innerHTML = ""; };
+  const usar = id => { if (asignarPrio(id, slot, dia)) { cerrar(); pintar(); aviso("Anotada como " + et + " " + cuando + ".", false); } };
+  host.querySelector("#selCerrar").onclick = cerrar;
+  host.querySelector("#fondo").onclick = e => { if (e.target.id === "fondo") cerrar(); };
+  host.querySelector("#selNuevaBtn").onclick = () => {
+    const v = host.querySelector("#selNueva").value.trim(); if(!v) return;
+    const t = agregar(v, "", "hoy"); if (t) usar(t.id);
+  };
+  host.querySelector("#selNueva").onkeydown = e => { if (e.key === "Enter") host.querySelector("#selNuevaBtn").click(); };
+  host.querySelectorAll("[data-sel]").forEach(b => b.onclick = () => usar(b.dataset.sel));
+  setTimeout(() => host.querySelector("#selNueva").focus(), 40);
+}
+
+/* ---------- pintar ---------- */
+const TITULOS = { hoy:"Hoy", cuadrante:"El cuadrante", todas:"Lista todas", cierre:"Cierre del día", registro:"Realizadas" };
+function pintar(){
+  document.getElementById("titulo").textContent = TITULOS[vista];
+  document.getElementById("fecha").textContent = fechaLarga(hoyISO());
+  const ns = document.getElementById("norteStrip");
+  if (S.norte.semana){ ns.classList.remove("oculto"); ns.textContent = "norte de la semana: " + S.norte.semana; }
+  else ns.classList.add("oculto");
+
+  const v = document.getElementById("vista");
+  v.innerHTML = vista === "hoy" ? vistaHoy() : vista === "cuadrante" ? vistaCuadrante()
+              : vista === "todas" ? vistaTodas() : vista === "cierre" ? vistaCierre() : vistaRegistro();
+  document.querySelectorAll("nav button").forEach(b => {
+    if (b.dataset.ir === vista) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  conectar();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
+/* ---------- eventos ---------- */
+function conectar(){
+  const v = document.getElementById("vista");
+
+  v.querySelectorAll("[data-completar]").forEach(c => c.onchange = e => {
+    const id = e.target.dataset.completar;
+    if (e.target.checked){ completar(id); const t = T(id); if(t) aviso(t.prio===1?"Prioridad cerrada.":"Anotada en realizadas."); }
+    else { const t = T(id); if(t){ t.estado = t.prio ? "hoy" : (t.estadoPrev || "hoy"); t.hechaEn = null; guardar(); pintar(); } }
+  });
+  v.querySelectorAll("[data-quitar]").forEach(b => b.onclick = () => quitarPrio(b.dataset.quitar));
+  v.querySelectorAll("[data-mover]").forEach(b => b.onclick = () => { const [id,e] = b.dataset.mover.split("|"); moverA(id,e); });
+  v.querySelectorAll("[data-rehoy]").forEach(b => b.onclick = () => {
+    const t = T(b.dataset.rehoy); if(!t) return;
+    const hoy = hoyISO(); let s = 0;
+    for (let i=1;i<=3;i++) if (slotLibre(hoy,i)) { s=i; break; }
+    if (!s){ aviso("Hoy ya tienes tres. Quita una si esto es más importante.", false); return; }
+    t.dia = hoy; t.prio = s; guardar(); pintar();
+  });
+  v.querySelectorAll("[data-elegir]").forEach(b => b.onclick = () => { const [s,d] = b.dataset.elegir.split("|"); abrirSelector(Number(s), d); });
+  v.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { const [id,c,val] = b.dataset.cl.split("|"); clasificar(id, c, val === "1"); });
+  v.querySelectorAll("[data-av]").forEach(b => b.onclick = () => alternarAvanza(b.dataset.av));
+  const set = (k,val) => { S[k] = val; guardar(); pintar(); };
+  v.querySelectorAll("[data-verent]").forEach(b => b.onclick = () => set("verEntrantes", true));
+  v.querySelectorAll("[data-verobjs]").forEach(b => b.onclick = () => set("verObjs", true));
+  v.querySelectorAll("[data-abrirtodas]").forEach(b => b.onclick = () => set("verTodas", true));
+  v.querySelectorAll("[data-cerrartodas]").forEach(b => b.onclick = () => set("verTodas", false));
+  v.querySelectorAll("[data-prio]").forEach(b => b.onclick = () => {
+    const hoy = hoyISO(); let s = 0;
+    for (let i=1;i<=3;i++) if (slotLibre(hoy,i)) { s=i; break; }
+    if (!s){ aviso("Hoy ya tienes tres prioridades. Cambia una si esto es más importante.", false); return; }
+    if (asignarPrio(b.dataset.prio, s, hoy)) { pintar(); aviso(s===1?"Es tu prioridad de hoy.":"Anotada como objetivo del día.", false); }
+  });
+  v.querySelectorAll("[data-norte]").forEach(i => i.onchange = e => { S.norte[e.target.dataset.norte] = e.target.value.trim(); guardar(); });
+  v.querySelectorAll("[data-destino]").forEach(b => b.onclick = () => { S.destinoCaptura = b.dataset.destino; guardar(); pintar(); });
+
+  const txt = v.querySelector("#capTxt"), sel = v.querySelector("#capCat"), btn = v.querySelector("#capBtn");
+  if (btn){
+    const anotar = () => {
+      const t = agregar(txt.value, sel.value === "__nueva" ? "" : sel.value, S.destinoCaptura);
+      if (!t) { txt.focus(); return; }
+      txt.value = ""; pintar();
+      const nuevo = document.querySelector("#capTxt"); if (nuevo) nuevo.focus();
+      aviso(S.destinoCaptura === "hoy" ? "Anotada en la lista hoy." : "Anotada en la lista todas.", false);
+    };
+    btn.onclick = anotar;
+    txt.onkeydown = e => { if (e.key === "Enter") anotar(); };
+    sel.onchange = () => {
+      if (sel.value === "__nueva"){
+        const n = prompt("Nombre de la nueva categoría:");
+        if (n && n.trim()){ S.cats.push(n.trim()); guardar(); pintar(); const s2 = document.querySelector("#capCat"); if (s2) s2.value = n.trim(); }
+        else sel.value = "";
+      }
+    };
+  }
+
+  const exp = v.querySelector("#btnExp");
+  if (exp) exp.onclick = () => {
+    const b = new Blob([JSON.stringify(S,null,2)], { type:"application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = `respaldo-cuatro-listas-${hoyISO()}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  };
+  const imp = v.querySelector("#btnImp"), file = v.querySelector("#fileImp");
+  if (imp) imp.onclick = () => file.click();
+  if (file) file.onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.tareas)) throw new Error("formato");
+        if (!confirm("Esto reemplaza los datos de este navegador por los del archivo. ¿Continuar?")) return;
+        S = Object.assign(estadoInicial(), d); guardar(); pintar(); aviso("Respaldo importado.", false);
+      }catch(err){ alert("Ese archivo no es un respaldo válido de esta app."); }
+    };
+    r.readAsText(f);
+  };
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  vista = b.dataset.ir;
+  if (vista !== "hoy"){ S.verEntrantes = false; S.verObjs = false; }
+  pintar();
+});
+document.getElementById("toastUndo").onclick = revertir;
+
+/* ---------- arranque ---------- */
+(async () => {
+  const g = await Almacen.leer();
+  if (g && Array.isArray(g.tareas)) S = Object.assign(estadoInicial(), g);
+  S.verEntrantes = false; S.verObjs = false; S.verTodas = false;
+  pintar();
+  if (Almacen.modo === "memoria"){
+    aviso("Sin guardado en esta vista: descarga el archivo y ábrelo en tu navegador.", false);
+  }
+})();
+</script>
+</body>
+</html>
