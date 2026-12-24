@@ -1,0 +1,9 @@
+{
+  "name": "shorts-biblicos",
+  "private": true,
+  "type": "module",
+  "description": "Shorts animados 2D: personajes y motor reutilizables",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}
