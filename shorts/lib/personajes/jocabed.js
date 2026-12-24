@@ -33,7 +33,7 @@ export function jocabed(ctx, p = {}) {
   if (!p.sinPies) { pie(ctx, -46, -10, -1, { piel: PIEL, correa: CINTO }); pie(ctx, 46, -10, 1, { piel: PIEL, correa: CINTO }); }
   ctx.save(); ctx.translate(0, -30); ctx.rotate(p.torso ?? 0); ctx.translate(0, 30);
   const torso = suave([[-46, -500 + r], [46, -500 + r], [96, -468 + r], [92, -400], [74, -330], [104, -200], [142 + v, -36, 1], [72 + v, -22], [0 + v, -30], [-72 + v, -22], [-142 + v, -36, 1], [-104, -200], [-74, -330], [-92, -400], [-96, -468 + r]]);
-  const arm = (l) => brazo(ctx, { union: { forma: torso, dx: -3, dy: -5, r: -1 }, hombro: [l * 70, -440 + r], mano: (l < 0 ? p.manoI : p.manoD) ?? [l * 122, -246], L1: 118, L2: 112, doblez: (l < 0 ? p.codoI : p.codoD) ?? 0, cuerpo: l, piel: PIEL, lado: l * (p.pulgar ?? 1), pose: (l < 0 ? p.poseI : p.poseD) ?? 'suave', angMano: (l < 0 ? p.angI : p.angD) ?? 0, manga: { w0: 62, w1: 74, largo: .66, color: VESTIDO, sombra: VESTIDO_S, ribete: '#C99A5C' } });
+  const arm = (l, soloAntebrazo = false) => brazo(ctx, { soloAntebrazo, union: { forma: torso, dx: -3, dy: -5, r: -1 }, hombro: [l * 70, -440 + r], mano: (l < 0 ? p.manoI : p.manoD) ?? [l * 122, -246], L1: 118, L2: 112, doblez: (l < 0 ? p.codoI : p.codoD) ?? 0, cuerpo: l, piel: PIEL, lado: l * (p.pulgar ?? 1), pose: (l < 0 ? p.poseI : p.poseD) ?? 'suave', angMano: (l < 0 ? p.angI : p.angD) ?? 0, manga: { w0: 62, w1: 74, largo: .66, color: VESTIDO, sombra: VESTIDO_S, ribete: '#C99A5C' } });
   const cab = (capa) => { ctx.save(); ctx.translate(p.cabX ?? 0, -612 + r * 1.3 + (p.cabY ?? 0)); ctx.translate(0, 90); ctx.rotate(p.ladeo ?? 0); ctx.translate(0, -90); cabezaJocabed(ctx, { ...p, capa }); ctx.restore(); };
   cab('atras');
   if (p.detrasI) arm(-1); if (p.detrasD) arm(1);
@@ -52,6 +52,7 @@ export function jocabed(ctx, p = {}) {
   cab('frente');
   p.entre?.(ctx, r);
   if (!p.detrasI) arm(-1); if (!p.detrasD) arm(1);
+  if (p.abraza) { p.abraza(ctx, r); arm(-1, true); arm(1, true); }
   p.encima?.(ctx, r);
   ctx.restore(); ctx.restore();
 }

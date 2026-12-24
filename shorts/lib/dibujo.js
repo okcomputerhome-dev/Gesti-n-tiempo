@@ -8,6 +8,7 @@ const aqui = path.dirname(fileURLToPath(import.meta.url));
 GlobalFonts.registerFromPath(path.join(aqui, '../fuentes/Fredoka-Bold.ttf'), 'FredokaB');
 GlobalFonts.registerFromPath(path.join(aqui, '../fuentes/Fredoka-SemiBold.ttf'), 'FredokaS');
 
+export const W = 1080, H = 1920;
 export const TAU = Math.PI * 2;
 export const LINEA = '#4A2718';
 export const lerp = (a, b, t) => a + (b - a) * t;

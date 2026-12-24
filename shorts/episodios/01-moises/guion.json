@@ -1,0 +1,114 @@
+{
+  "titulo": "Moisés, el bebé que navegó en canasta",
+  "voz": {
+    "nombre": "ef_dora",
+    "idioma": "es-419",
+    "velocidad": 0.84,
+    "pausaFrase": 0.45,
+    "pausaComa": 0.2,
+    "pausaEscena": 0.85,
+    "inicio": 0.35
+  },
+  "escenas": [
+    {
+      "id": 1,
+      "nombre": "gancho",
+      "texto": "¿Sabías que hubo un marinero en pañales que navegó en una canasta?",
+      "subtitulos": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": 2,
+      "nombre": "faraon",
+      "texto": "Había una vez un faraón muy gruñón en Egipto. Decía: «¡Hay demasiados israelitas! ¡Se multiplican como conejos!». Y dio una orden malvada: echar al río a todos los bebés varones.",
+      "subtitulos": [
+        5,
+        4,
+        4,
+        4,
+        5,
+        3,
+        5
+      ]
+    },
+    {
+      "id": 3,
+      "nombre": "mama",
+      "texto": "Pero una mamá muy lista, Jocabed, dijo: «A mi bebé no». Lo escondió tres meses, hasta que el pequeño lloraba tan fuerte que parecía una sirena de bomberos.",
+      "subtitulos": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "id": 4,
+      "nombre": "canasta",
+      "texto": "Entonces le hizo una canastita y lo puso a flotar entre los juncos.",
+      "subtitulos": [
+        5,
+        5,
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "nombre": "espia",
+      "texto": "Su hermana María vigilaba escondida, como una espía. ¿Y quién llegó a bañarse al río? ¡Nada menos que la hija del faraón!",
+      "subtitulos": [
+        4,
+        4,
+        3,
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "id": 6,
+      "nombre": "encuentro",
+      "texto": "Abrió la canasta, el bebé hizo pucheros y ella se derritió de ternura.",
+      "subtitulos": [
+        3,
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "id": 7,
+      "nombre": "sorpresa",
+      "texto": "María salió rapidísimo: «¿Quiere que le consiga una niñera?». Y fue a buscar a su mamá. ¡Jocabed terminó cuidando a su propio hijo, y encima le pagaban!",
+      "subtitulos": [
+        3,
+        3,
+        3,
+        4,
+        3,
+        3,
+        4,
+        4
+      ]
+    },
+    {
+      "id": 8,
+      "nombre": "ensenanza",
+      "texto": "Dios le había ganado la partida al faraón en su propio río. Dios cuida a sus hijos, aunque todo parezca ir mal.",
+      "pausaFinal": 2.4,
+      "subtitulos": [
+        4,
+        4,
+        4,
+        5,
+        5
+      ]
+    }
+  ]
+}

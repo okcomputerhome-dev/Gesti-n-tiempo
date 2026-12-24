@@ -29,21 +29,24 @@ function curva(h, c, m, N = 20) {
   for (let i = 0; i <= N; i++) { const t = i / N, u = 1 - t; r.push([u * u * h[0] + 2 * u * t * q[0] + t * t * m[0], u * u * h[1] + 2 * u * t * q[1] + t * t * m[1]]); }
   return r;
 }
+const enCurva = (pts, t) => { const f = clamp(t) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), u = f - i; return [lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u)]; };
+const trozo = (pts, a, b, n = 6) => Array.from({ length: n + 1 }, (_, i) => enCurva(pts, lerp(a, b, i / n)));
 function linea(ctx, pts, color, w, tapa = 'round') { const q = new Path2D(); pts.forEach((p, i) => i ? q.lineTo(p[0], p[1]) : q.moveTo(p[0], p[1])); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = tapa; ctx.stroke(q); }
 
 export function brazo(ctx, { hombro, mano: m, L1 = 112, L2 = 108, doblez = 0, cuerpo = 1, grosor = 32, piel, sombra, pose = 'suave', angMano = null, lado = 1, escMano = 1, manga, pulsera, lw = 6, soloAntebrazo = false, union }) {
   const { codo, muneca } = dosHuesos(hombro, m, L1, L2, doblez, cuerpo), pts = curva(hombro, codo, muneca), n = pts.length;
   const ang = Math.atan2(pts[n - 1][1] - pts[n - 4][1], pts[n - 1][0] - pts[n - 4][0]) + (angMano ?? 0);
-  // Segunda pasada opcional: repite solo el antebrazo para que quede por delante del collar.
-  const tr = soloAntebrazo ? pts.slice(11) : pts, tapa = soloAntebrazo ? 'butt' : 'round';
+  // Con el codo doblado la manga se recoge, así no se pliega sobre sí misma.
+  if (manga) { const recto = Math.hypot(muneca[0] - hombro[0], muneca[1] - hombro[1]) / (L1 + L2); manga = { ...manga, largo: Math.min(manga.largo, lerp(.4, manga.largo, clamp((recto - .5) / .4))) }; }
+  // Segunda pasada opcional: repite solo el antebrazo para que quede por delante (collar, bebé en brazos).
+  const ini = manga ? Math.round(manga.largo * 20) : 10, tr = soloAntebrazo ? pts.slice(ini + 1) : pts, tapa = soloAntebrazo ? 'butt' : 'round';
   linea(ctx, tr, LINEA, grosor + lw * 2 - 2, tapa);
   mano(ctx, muneca[0], muneca[1], ang, { pose, piel, lado, esc: escMano });
-  linea(ctx, soloAntebrazo ? pts.slice(10) : pts, piel, grosor - 2, tapa);
-  if (pulsera) for (const [t, color] of pulsera) if (!soloAntebrazo || t > .6) pinta(ctx, tubo(pts, grosor + 7, grosor + 7, t - .045, t + .045), { fill: color, lw: 4 });
+  linea(ctx, soloAntebrazo ? pts.slice(ini) : pts, piel, grosor - 2, tapa);
+  if (pulsera) for (const [t, color] of pulsera) if (!soloAntebrazo || t > .6) { linea(ctx, trozo(pts, t - .055, t + .055), LINEA, grosor + 14, 'butt'); linea(ctx, trozo(pts, t - .036, t + .036), color, grosor + 6, 'butt'); }
+  // Por delante solo pasa el puño de la manga, con su contorno completo.
+  if (manga?.ribete && soloAntebrazo) pinta(ctx, tubo(pts, lerp(manga.w0, manga.w1, .84), manga.w1, manga.largo * .8, manga.largo), { fill: manga.ribete, lw: 5 });
   if (manga && !soloAntebrazo) {
-    // Con el codo doblado la manga se recoge, así no se pliega sobre sí misma.
-    const recto = Math.hypot(muneca[0] - hombro[0], muneca[1] - hombro[1]) / (L1 + L2);
-    manga = { ...manga, largo: Math.min(manga.largo, lerp(.4, manga.largo, clamp((recto - .5) / .4))) };
     const q = tubo(pts, manga.w0, manga.w1, 0, manga.largo, true);
     pinta(ctx, q, { fill: manga.color, sombra: manga.sombra, dx: -5, dy: -9, lw });
     if (manga.ribete) pinta(ctx, tubo(pts, lerp(manga.w0, manga.w1, .84), manga.w1, manga.largo * .84, manga.largo), { fill: manga.ribete, lw: 4 });

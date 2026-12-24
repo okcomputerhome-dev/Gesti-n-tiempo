@@ -1,0 +1,6 @@
+import e1 from './escenas/e1.js'; import e2 from './escenas/e2.js'; import e3 from './escenas/e3.js'; import e4 from './escenas/e4.js'; import e5 from './escenas/e5.js'; import e6 from './escenas/e6.js'; import e7 from './escenas/e7.js'; import e8 from './escenas/e8.js';
+import { W, H, lerp, trazo, suave } from '../../lib/dibujo.js';
+export const escenas = [e1, e2, e3, e4, e5, e6, e7, e8];
+const iris = (x, y, color) => (ctx, u) => { const r = u * 1500, clip = new Path2D(); clip.arc(x, y, Math.max(1, r), 0, 7); return { clip, encima: (c) => { if (u < 1) trazo(c, clip, color, 34 * (1 - u) + 8); } }; };
+const ola = (dir) => (ctx, u, T) => { const x = lerp(-260, W + 260, u), p = []; for (let i = 0; i <= 8; i++) p.push([(dir > 0 ? x : W - x) + Math.sin(i * 1.6 + T * 9) * 46, -80 + i * (H + 160) / 8]); const lado = dir > 0 ? -900 : W + 900, clip = suave([[lado, -80, 1], [p[0][0], p[0][1], 1], ...p.slice(1, -1), [p[8][0], p[8][1], 1], [lado, H + 80, 1]]); return { clip, encima: (c) => { const l = suave(p, false); trazo(c, l, '#2B7FA8', 96); trazo(c, l, '#7CCBE0', 58); trazo(c, l, '#E4F8FC', 20); } }; };
+export const transiciones = [null, iris(540, 960, '#F7C042'), iris(540, 1000, '#8CD0EA'), ola(1), ola(-1), ola(1), ola(-1), ola(1)];

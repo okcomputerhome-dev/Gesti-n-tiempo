@@ -44,7 +44,7 @@ export function bebe(ctx, p = {}) {
   });
   if (p.manos) for (const l of [-1, 1]) {
     const m = p.manos[l < 0 ? 0 : 1]; if (!m) continue;
-    brazo(ctx, { hombro: [l * 66, -150], mano: m, L1: 42, L2: 40, cuerpo: l, grosor: 31, piel: PIEL, pose: p.poseMano ?? 'abierta', escMano: .8, lado: l, angMano: 0, manga: { w0: 46, w1: 44, largo: .5, color: TELA, sombra: TELA_S } });
+    brazo(ctx, { hombro: [l * 70, -150], mano: m, L1: 58, L2: 54, cuerpo: l, grosor: 31, piel: PIEL, pose: p.poseMano ?? 'abierta', escMano: .8, lado: l, angMano: 0, manga: { w0: 46, w1: 44, largo: .5, color: TELA, sombra: TELA_S } });
   }
   // cuello de tela
   pinta(ctx, suave([[-78, -200], [-40, -174], [0, -166], [40, -174], [78, -200], [84, -176], [44, -148], [0, -140], [-44, -148], [-84, -176]]), { fill: TELA, sombra: TELA_S, dx: -4, dy: -7 });

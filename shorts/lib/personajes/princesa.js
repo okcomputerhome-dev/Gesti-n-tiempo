@@ -32,7 +32,7 @@ export function cabezaPrincesa(ctx, p = {}) {
 export function princesa(ctx, p = {}) {
   const t = p.t ?? 0, r = Math.sin(t * 1.9) * 2.4, v = Math.sin(t * 1.5) * 5 + (p.viento ?? 0) * 18;
   ctx.save(); ctx.translate(p.x ?? 0, p.y ?? 0); ctx.rotate(p.rot ?? 0); ctx.scale((p.esc ?? 1) * (p.flip ? -1 : 1), p.esc ?? 1);
-  if (!p.sinPies) { pie(ctx, -36, -10, -1, { piel: PIEL, correa: ORO, suela: ORO_S }); pie(ctx, 36, -10, 1, { piel: PIEL, correa: ORO, suela: ORO_S }); }
+  if (!p.sinPies) { pie(ctx, -36, -10 - Math.max(0, Math.sin(p.paso ?? 0)) * 18, p.andar ?? -1, { piel: PIEL, correa: ORO, suela: ORO_S }); pie(ctx, 36, -10 - Math.max(0, -Math.sin(p.paso ?? 0)) * 18, p.andar ?? 1, { piel: PIEL, correa: ORO, suela: ORO_S }); }
   ctx.save(); ctx.translate(0, -30); ctx.rotate(p.torso ?? 0); ctx.translate(0, 30);
   const arm = (l, soloAntebrazo = false) => brazo(ctx, { soloAntebrazo, hombro: [l * 74, -486 + r], mano: (l < 0 ? p.manoI : p.manoD) ?? [l * 124, -286], L1: 118, L2: 112, doblez: (l < 0 ? p.codoI : p.codoD) ?? 0, cuerpo: l, grosor: 29, piel: PIEL, lado: l * (p.pulgar ?? 1), pose: (l < 0 ? p.poseI : p.poseD) ?? 'suave', angMano: (l < 0 ? p.angI : p.angD) ?? 0, pulsera: [[.36, ORO], [.88, ORO], [.8, TURQ]] });
   if (p.detrasI) arm(-1); if (p.detrasD) arm(1);
@@ -58,6 +58,7 @@ export function princesa(ctx, p = {}) {
   pinta(ctx, suave([[-30, -556 + r], [30, -556 + r], [22, -524 + r], [0, -512 + r], [-22, -524 + r]]), { fill: PIEL, sombra: SOMBRA, dx: 0, dy: 18, lw: 5 });
   ctx.save(); ctx.translate(p.cabX ?? 0, -650 + r * 1.3 + (p.cabY ?? 0)); ctx.translate(0, 90); ctx.rotate(p.ladeo ?? 0); ctx.translate(0, -90); cabezaPrincesa(ctx, p); ctx.restore();
   if (!p.detrasI) arm(-1, true); if (!p.detrasD) arm(1, true);
+  if (p.abraza) { p.abraza(ctx, r); arm(-1, true); arm(1, true); }
   p.encima?.(ctx, r);
   ctx.restore(); ctx.restore();
 }

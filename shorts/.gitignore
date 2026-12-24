@@ -2,3 +2,8 @@ node_modules/
 modelos/
 .venv/
 tmp/
+__pycache__/
+*.mp4
+episodios/*/musica.wav
+episodios/*/efectos.wav
+episodios/*/mezcla.wav
