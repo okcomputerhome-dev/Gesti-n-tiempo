@@ -37,7 +37,7 @@ export function brazo(ctx, { hombro, mano: m, L1 = 112, L2 = 108, doblez = 0, cu
   const { codo, muneca } = dosHuesos(hombro, m, L1, L2, doblez, cuerpo), pts = curva(hombro, codo, muneca), n = pts.length;
   const ang = Math.atan2(pts[n - 1][1] - pts[n - 4][1], pts[n - 1][0] - pts[n - 4][0]) + (angMano ?? 0);
   // Con el codo doblado la manga se recoge, así no se pliega sobre sí misma.
-  if (manga) { const recto = Math.hypot(muneca[0] - hombro[0], muneca[1] - hombro[1]) / (L1 + L2); manga = { ...manga, largo: Math.min(manga.largo, lerp(.4, manga.largo, clamp((recto - .5) / .4))) }; }
+  if (manga) { const recto = Math.hypot(muneca[0] - hombro[0], muneca[1] - hombro[1]) / (L1 + L2); manga = { ...manga, ribete: manga.sinPuno && recto < .72 ? null : manga.ribete, largo: Math.min(manga.largo, lerp(.4, manga.largo, clamp((recto - .5) / .4))) }; }
   // Segunda pasada opcional: repite solo el antebrazo para que quede por delante (collar, bebé en brazos).
   const ini = manga ? Math.round(manga.largo * 20) : 10, tr = soloAntebrazo ? pts.slice(ini + 1) : pts, tapa = soloAntebrazo ? 'butt' : 'round';
   linea(ctx, tr, LINEA, grosor + lw * 2 - 2, tapa);
@@ -45,7 +45,7 @@ export function brazo(ctx, { hombro, mano: m, L1 = 112, L2 = 108, doblez = 0, cu
   linea(ctx, soloAntebrazo ? pts.slice(ini) : pts, piel, grosor - 2, tapa);
   if (pulsera) for (const [t, color] of pulsera) if (!soloAntebrazo || t > .6) { linea(ctx, trozo(pts, t - .055, t + .055), LINEA, grosor + 14, 'butt'); linea(ctx, trozo(pts, t - .036, t + .036), color, grosor + 6, 'butt'); }
   // Por delante solo pasa el puño de la manga, con su contorno completo.
-  if (manga?.ribete && soloAntebrazo) pinta(ctx, tubo(pts, lerp(manga.w0, manga.w1, .84), manga.w1, manga.largo * .8, manga.largo), { fill: manga.ribete, lw: 5 });
+  if (manga?.ribete && soloAntebrazo && !manga.sinPuno) pinta(ctx, tubo(pts, lerp(manga.w0, manga.w1, .84), manga.w1, manga.largo * .8, manga.largo), { fill: manga.ribete, lw: 5 });
   if (manga && !soloAntebrazo) {
     const q = tubo(pts, manga.w0, manga.w1, 0, manga.largo, true);
     pinta(ctx, q, { fill: manga.color, sombra: manga.sombra, dx: -5, dy: -9, lw });

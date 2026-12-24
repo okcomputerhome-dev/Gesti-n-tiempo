@@ -1,6 +1,6 @@
 // Cuerpo de hombre adulto que comparten Moisés y Aarón. Origen: suelo, entre los pies.
 // traje: colores y largo de la túnica. cabeza(ctx, p): dibuja la cabeza con origen en su centro.
-import { LINEA, TAU, lerp, suave, elipse, pinta, trazo } from '../dibujo.js';
+import { LINEA, lerp, suave, elipse, pinta, trazo, tubo } from '../dibujo.js';
 import { brazo, pie, pierna } from '../cuerpo.js';
 
 // Vara de pastor: pasa por (x, y) con inclinación ang; abajo queda la punta.
@@ -36,8 +36,11 @@ export function hombre(ctx, p, T, cabeza) {
   pinta(ctx, torso, { fill: T.color, sombra: T.sombra, dx: -15, dy: -8, dentro: () => T.dentro?.(ctx, { v, hem, k, ancho, B }) });
   // cuello en V
   pinta(ctx, suave([[-38, Y(-516) + r], [38, Y(-516) + r], [29, Y(-482) + r], [0, Y(-448) + r], [-29, Y(-482) + r]]), { fill: T.piel, sombra: T.pielS, dx: 0, dy: 18, lw: 5 });
+  for (const [l, q, gi, sin] of pies) if (p.pieDelante === l) { // rodilla en alto: la túnica cubre el muslo y asoma la canilla
+    const R = p.rodillaEn ?? [l * 112, -238]; pierna(ctx, R, [q[0], q[1] - 16], { piel: T.piel, grosor: 31, rodilla: l * 6 }); pie(ctx, q[0], q[1], p.ladoPie ?? l, { piel: T.piel, correa: sin ? null : T.correa, suela: sin ? T.piel : T.suela, giro: gi });
+    pinta(ctx, tubo([[l * 26, -224], [(l * 26 + R[0]) / 2, (-226 + R[1]) / 2 - 8], [R[0] + l * 14, R[1] + 6]], 96, 74, 0, 1, true), { fill: T.color, sombra: T.sombra, dx: -6, dy: -10 });
+  }
   ctx.save(); ctx.translate(0, B); T.cinto(ctx, v, r); ctx.restore();
-  for (const q of pies) if (p.pieDelante === q[0]) pata(q);
   ctx.save(); ctx.translate(0, B); p.entre?.(ctx, r); ctx.restore();
   if (!p.detrasI && !p.frenteI) arm(-1); if (!p.detrasD && !p.frenteD) arm(1);
   ctx.save(); ctx.translate(0, B); if (T.manto && !p.sinManto) mantoFrente(ctx, T, r, v); T.collar?.(ctx, r); ctx.restore();

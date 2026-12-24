@@ -43,7 +43,7 @@ export function cabezaMoises(ctx, p = {}) {
 const ORO = '#F7C042', ORO_S = '#D2922A';
 const PRINCIPE = {
   piel: PIEL, pielS: SOMBRA, color: '#FFFBF1', sombra: '#DFD5C8', bajo: -176, vuelo: 118, correa: ORO, suela: '#B9802F', pulsera: [[.88, ORO]],
-  manga: { w0: 60, w1: 66, largo: .42, color: '#FFFBF1', sombra: '#DFD5C8', ribete: ORO },
+  manga: { w0: 60, w1: 66, largo: .42, color: '#FFFBF1', sombra: '#DFD5C8', ribete: ORO, sinPuno: true },
   dentro(ctx, { v, hem, ancho }) { ctx.strokeStyle = ORO; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(-ancho - 20 + v, hem - 14); ctx.quadraticCurveTo(v, hem - 2, ancho + 20 + v, hem - 14); ctx.stroke(); for (const [a, c] of [[-50, -72], [-26, -36], [28, 40], [52, 76]]) { const q = new Path2D(); q.moveTo(a, -280); q.quadraticCurveTo(a * 1.1, -236, c + v, hem - 26); trazo(ctx, q, '#D3C6B4', 4.5); } },
   cinto(ctx, v) {
     pinta(ctx, suave([[-93, -340, 1], [0, -328], [93, -340, 1], [95, -302, 1], [0, -290], [-95, -302, 1]]), { fill: ORO, sombra: ORO_S, dx: -3, dy: -8, luz: '#FFE28A', lx: 0, ly: 6, lw: 5.5 });
@@ -54,7 +54,7 @@ const PRINCIPE = {
 };
 const PASTOR = {
   piel: PIEL, pielS: SOMBRA, color: '#9C6B42', sombra: '#7F5330', bajo: -78, vuelo: 132, correa: '#6E4526', suela: '#7A4B28', union: false, manto: ['#A33A32', '#852A28', '#661E20'],
-  manga: { w0: 66, w1: 78, largo: .62, color: '#9C6B42', sombra: '#7F5330', ribete: '#C99A5C' },
+  manga: { w0: 66, w1: 78, largo: .62, color: '#9C6B42', sombra: '#7F5330', ribete: '#C99A5C', sinPuno: true },
   dentro(ctx, { v, hem, ancho, B }) { ctx.strokeStyle = '#C99A5C'; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(-ancho - 20 + v, hem - 18); ctx.quadraticCurveTo(v, hem - 4, ancho + 20 + v, hem - 18); ctx.stroke(); for (const [a, c] of [[-46, -84], [-14, -26], [24, 36], [58, 92]]) { const q = new Path2D(); q.moveTo(a, -282 + B); q.quadraticCurveTo(a * 1.1, lerp(-282 + B, hem, .5), c + v, hem - 34); trazo(ctx, q, '#74492A', 5); } },
   cinto(ctx, v) {
     const q = new Path2D(); q.moveTo(-90, -318); q.quadraticCurveTo(0, -300, 90, -318); trazo(ctx, q, LINEA, 27); trazo(ctx, q, '#E3C48C', 16);

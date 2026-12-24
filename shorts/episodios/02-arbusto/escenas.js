@@ -1,0 +1,6 @@
+import { W, H, lerp, trazo, suave } from '../../lib/dibujo.js';
+const n = [1, 2, 3, 4, 5, 6, 7, 8]; export const escenas = await Promise.all(n.map((i) => import(`./escenas/e${i}.js`).then((m) => m.default)));
+const iris = (x, y, color) => (ctx, u) => { const r = u * 1550, clip = new Path2D(); clip.arc(x, y, Math.max(1, r), 0, 7); return { clip, encima: (c) => { if (u < 1) trazo(c, clip, color, 34 * (1 - u) + 8); } }; };
+const ola = (dir, [a, b, d]) => (ctx, u, T) => { const x = lerp(-260, W + 260, u), p = []; for (let i = 0; i <= 8; i++) p.push([(dir > 0 ? x : W - x) + Math.sin(i * 1.6 + T * 9) * 46, -80 + i * (H + 160) / 8]); const lado = dir > 0 ? -900 : W + 900, clip = suave([[lado, -80, 1], [p[0][0], p[0][1], 1], ...p.slice(1, -1), [p[8][0], p[8][1], 1], [lado, H + 80, 1]]); return { clip, encima: (c) => { const l = suave(p, false); trazo(c, l, a, 110); trazo(c, l, b, 66); trazo(c, l, d, 22); } }; };
+const ARENA = ['#D9A862', '#F0CE90', '#FFF3D6'], FUEGO = ['#F7941E', '#FFC233', '#FFF3B8'];
+export const transiciones = [null, ola(1, FUEGO), ola(-1, ARENA), ola(1, ARENA), iris(760, 1150, '#FFE48A'), iris(300, 1000, '#FFF3B8'), iris(960, 1180, '#FFE48A'), ola(1, ['#E8895F', '#FFC58A', '#FFF0D0'])];

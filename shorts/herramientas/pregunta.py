@@ -1,14 +1,14 @@
 """Entonación de pregunta para Kokoro en español (la voz sola siempre termina cayendo, aunque el texto lleve ¿?).
 Genera la frase seguida de otra palabra para que la última vocal suene plena, corta ahí y dibuja la curva: sílaba
-fuerte baja y subida clara al final. Sirve para preguntas que terminan en vocal.
+fuerte baja y subida clara al final. Sirve para preguntas que terminan en vocal o en n, largas o de una sola palabra.
 En guion.json basta con "pregunta": true en la escena (voz.py lo aplica solo).
 Para rehacer solo una escena ya grabada:  python herramientas/pregunta.py episodios/01-moises 1"""
 import json, re, sys, numpy as np, parselmouth, soundfile as sf
 from parselmouth.praat import call
-VOC = 'aeiou'
-def pregunta(k, texto, voz, idioma, vel, cima=310, largo=.215):
-    assert texto.rstrip().endswith('?'), 'La escena debe terminar en ?'
-    fon = k.tokenizer.phonemize(texto, idioma).rstrip('?. '); assert fon[-1] in VOC, 'La pregunta debe terminar en vocal'
+VOC = 'aeiou'; BASE = 178  # tono medio de ef_dora en Hz
+def pregunta(k, texto, voz, idioma, vel, cima=310, largo=.215, suelo=.95, curva=1.35):
+    limpio = re.sub(r'[«»,]+$', '', texto.strip()).lstrip('«'); assert limpio.endswith('?'), 'El texto debe terminar en ?'
+    fon = k.tokenizer.phonemize(limpio, idioma).rstrip('?. '); assert fon[-1] in VOC + 'n', 'La pregunta debe terminar en vocal o en n'
     a, sr, tm = k.create_timed(fon + ' ˈapa estˈa?', voice=voz, lang=idioma, speed=vel, is_phonemes=True, sentence_pause=0, clause_pause=0)
     n = len(fon); assert ''.join(t.phoneme for t in tm[:n]) == fon; fin = tm[n - 1]
     s = parselmouth.Sound(a.astype(np.float64), sr); p = s.to_pitch_ac(time_step=.01, pitch_floor=90, pitch_ceiling=450); tr = [[]]
@@ -18,11 +18,17 @@ def pregunta(k, texto, voz, idioma, vel, cima=310, largo=.215):
     r = max((q for q in tr if len(q) > 3), key=lambda q: min(q[-1], fin.end + .02) - max(q[0], fin.start - .04)); r0, r1 = r[0], min(r[-1], fin.end + .035)
     s = s.extract_part(0, r1 + .012); d = s.duration; m = call(s, 'To Manipulation', .005, 90, 450); pt = call(m, 'Extract pitch tier')
     P = [(call(pt, 'Get time from index', i), call(pt, 'Get value at index', i)) for i in range(1, call(pt, 'Get number of points') + 1)]
-    c0 = r0 - .42; base = np.median([v for t, v in P if c0 - .5 < t < c0]); bajo = base * .95; q = call('Create PitchTier', 'p', 0, d)
+    c0 = r0 - .42; antes = [v for t, v in P if c0 - .5 < t < c0]
+    if len(antes) < 8: # pregunta muy corta: no hay frase previa de donde tomar el tono, se usa el normal de la voz
+        c0 = -1; base = BASE; r0 = max(r0, r1 - .26)
+    else: base = np.median(antes)
+    bajo = base * suelo; q = call('Create PitchTier', 'p', 0, d)
     for t, v in P:
         if t < c0: call(q, 'Add point', t, v * 1.05)
-    call(q, 'Add point', c0 + .02, base * 1.05); call(q, 'Add point', r0 - .2, bajo); call(q, 'Add point', r0 - .1, bajo)
-    for u in np.linspace(0, 1, 12): call(q, 'Add point', r0 + u * (r1 - r0), bajo * 1.06 * (cima / (bajo * 1.06)) ** (min(1, u / .92) ** 1.35))
+    if c0 > 0: call(q, 'Add point', c0 + .02, base * 1.05); call(q, 'Add point', r0 - .2, bajo)
+    else: call(q, 'Add point', 0, base * 1.04)
+    call(q, 'Add point', max(.01, r0 - .1), bajo)
+    for u in np.linspace(0, 1, 12): call(q, 'Add point', r0 + u * (r1 - r0), bajo * 1.06 * (cima / (bajo * 1.06)) ** (min(1, u / .92) ** curva))
     e = call('Create DurationTier', 'd', 0, d); f = largo / (r1 - r0)
     for t, v in [(0, 1), (r0 - .004, 1), (r0 + .004, f), (d, f)]: call(e, 'Add point', t, v)
     call([m, q], 'Replace pitch tier'); call([m, e], 'Replace duration tier'); a = call(m, 'Get resynthesis (overlap-add)').values[0].copy()
