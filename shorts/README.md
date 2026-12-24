@@ -23,6 +23,7 @@ Animación 2D dibujada con código (canvas) y exportada con ffmpeg. Solo herrami
 
 1. Copia `guion.json` a `episodios/02-.../` y cambia los textos. `subtitulos` indica cuántas palabras van en cada grupo.
 2. Voz y tiempos: `.venv/bin/python herramientas/voz.py EP` y luego `.venv/bin/python herramientas/boca.py EP`.
+   Si la escena es una pregunta, agrega `"pregunta": true` en `guion.json` para que la voz suba al final.
 3. Escribe las escenas. `E.w('palabra')` da el segundo en que se dice esa palabra: así todo se sincroniza solo.
 4. Revisa fotogramas: `node herramientas/render.mjs EP hoja salida.png 1.5,3,4.2`.
 5. Música: `herramientas/musica.py` está compuesta para el episodio 1. Los instrumentos y efectos sirven igual; las melodías y las palabras ancla hay que cambiarlas.

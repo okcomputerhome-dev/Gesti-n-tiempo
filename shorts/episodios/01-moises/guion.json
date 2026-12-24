@@ -12,7 +12,7 @@
   "escenas": [
     {
       "id": 1,
-      "nombre": "gancho",
+      "nombre": "gancho", "pregunta": true,
       "texto": "¿Sabías que hubo un marinero en pañales que navegó en una canasta?",
       "subtitulos": [
         3,

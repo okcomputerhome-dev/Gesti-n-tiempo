@@ -2,11 +2,17 @@
 Uso: python herramientas/voz.py episodios/01-moises [velocidad]"""
 import json, sys, re, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
+from pregunta import pregunta
 ep = sys.argv[1]; vel = float(sys.argv[2]) if len(sys.argv) > 2 else None
 g = json.load(open(f'{ep}/guion.json')); v = g['voz']; vel = vel or v.get('velocidad', .86)
 k = Kokoro('modelos/kokoro-tiempos.onnx', 'modelos/voices-v1.0.bin')
 SR = 24000; audio = []; t0 = v.get('inicio', .35); audio.append(np.zeros(int(t0 * SR), np.float32)); esc = []
 for e in g['escenas']:
+    if e.get('pregunta'):  # Kokoro no sube el tono en las preguntas: ver pregunta.py
+        a, pw = pregunta(k, e['texto'], v['nombre'], v['idioma'], e.get('velocidad', vel)); ini = sum(map(len, audio)) / SR
+        ws = [{'p': w, 'i': round(ini + p, 3), 'f': round(ini + q, 3)} for w, p, q in pw]
+        audio.append(a); fin = ini + len(a) / SR; audio.append(np.zeros(int(e.get('pausaFinal', v.get('pausaEscena', .75)) * SR), np.float32))
+        esc.append({'id': e['id'], 'nombre': e['nombre'], 'vozInicio': round(ini, 3), 'vozFin': round(fin, 3), 'palabras': ws}); print(f"Escena {e['id']} (pregunta) voz {len(a)/SR:5.2f} s"); continue
     a, sr, tm = k.create_timed(e['texto'], voice=v['nombre'], lang=v['idioma'], speed=e.get('velocidad', vel),
                                sentence_pause=v.get('pausaFrase', .38), clause_pause=v.get('pausaComa', .16))
     pal = e['texto'].split(); ini = sum(map(len, audio)) / SR
