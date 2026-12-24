@@ -113,6 +113,7 @@ export function cara(ctx, c, p) {
   const sep = c.ojoSep, xi = -sep * (1 - .08 * Math.max(0, -g)), xd = sep * (1 - .08 * Math.max(0, g));
   // mejillas
   if (e.rubor > 0) for (const [x, l] of [[xi, -1], [xd, 1]]) { ctx.globalAlpha = e.rubor * .55; ctx.fillStyle = c.mejilla; ctx.fill(elipse(x + l * c.mejX, c.mejY, c.mejR, c.mejR * .72)); ctx.globalAlpha = 1; }
+  c.previo?.(ctx, q); // barba: va sobre la piel y las mejillas, debajo de ojos y boca
   ojo(ctx, c, e, xi, -1, q); ojo(ctx, c, e, xd, 1, q);
   // cejas
   for (const [x, l] of [[xi, -1], [xd, 1]]) {
@@ -123,6 +124,7 @@ export function cara(ctx, c, p) {
   const nx = g * c.desp * .35;
   if (c.nariz === 'boton') { const n = new Path2D(); n.arc(nx, c.narizY, c.narizR, Math.PI * .12, Math.PI * .88); trazo(ctx, n, c.lineaNariz, 5.5); }
   boca(ctx, c, e, g * 3, c.bocaY, p);
+  c.sobreBoca?.(ctx, q); // bigote
   if (c.nariz === 'grande') c.dibujaNariz(ctx, nx, c.narizY);
   // lágrimas
   if (p.lagrimas) for (const [x, l] of [[xi, -1], [xd, 1]]) for (let i = 0; i < 2; i++) {

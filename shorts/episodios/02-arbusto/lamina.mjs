@@ -1,0 +1,33 @@
+// Lámina de personajes nuevos para aprobación. Uso: node episodios/02-arbusto/lamina.mjs salida.png
+import { createCanvas } from '@napi-rs/canvas'; import fs from 'node:fs';
+import { LINEA, suave, elipse, pinta, trazo, texto, azar } from '../../lib/dibujo.js';
+import * as P from '../../lib/personajes/index.js'; import { PAL } from '../../lib/utileria.js'; import { arbusto, rana, sopa } from '../../lib/arbusto.js';
+const W = 2160, H = 2960, cv = createCanvas(W, H), x = cv.getContext('2d');
+const g = x.createLinearGradient(0, 0, 0, 1000); g.addColorStop(0, '#9AD3E8'); g.addColorStop(1, '#FFE9BE'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+x.fillStyle = '#E9B98A'; x.fill(suave([[-50, 900, 1], [250, 640], [420, 760], [760, 560], [1050, 800], [1400, 640], [1750, 820], [2000, 660], [2220, 760, 1], [2220, 1500, 1], [-50, 1500, 1]]));
+x.fillStyle = '#F2D29A'; x.fill(suave([[-50, 1010, 1], [500, 900], [1100, 990], [1700, 900], [2220, 990, 1], [2220, H, 1], [-50, H, 1]]));
+x.fillStyle = PAL.arenaS; for (let i = 0; i < 120; i++) x.fill(elipse(azar(i + 300) * W, 1080 + azar(i + 500) * 460, 4 + azar(i) * 5, 3));
+texto(x, 'El arbusto que no se quemaba', W / 2, 122, { tam: 98, color: '#fff', borde: LINEA, lw: 22 });
+texto(x, 'Personajes nuevos del episodio 2', W / 2, 196, { tam: 48, fuente: 'FredokaS', color: LINEA });
+const Y = 1390, cc = [238, 659, 1080, 1501, 1922], som = (X, r) => { x.fillStyle = 'rgba(120,70,20,.25)'; x.fill(elipse(X, Y + 2, r, 24)); };
+[150, 190, 175, 180, 140].forEach((r, i) => som(cc[i], r));
+P.moises(x, { x: cc[0] - 14, y: Y, esc: 1.13, etapa: 'principe', expr: 'picara', t: .4, giro: .25, mirar: [.4, .1], manoI: [-84, -318], poseI: 'puno', manoD: [124, -262] });
+P.moises(x, { x: cc[1], y: Y, esc: 1.13, etapa: 'pastor', expr: 'feliz', t: .9, giro: -.1, manoD: [150, -300], poseD: 'puno', vara: { lado: 1, ang: .03 }, manoI: [-126, -262] });
+P.oveja(x, { x: cc[2] - 4, y: Y, esc: 1.04, expr: 'feliz', t: .35, mirar: [.2, .3], ladeo: .06 });
+P.aaron(x, { x: cc[3] + 6, y: Y, esc: 1.13, expr: 'feliz', t: .4, giro: .1, manoI: [-128, -268], manoD: [168, -510], poseD: 'abierta' });
+P.faraon2(x, { x: cc[4], y: Y, esc: 1.12, expr: 'grunon', t: .4, giro: -.1 });
+const nom = [['Moisés joven', 'el príncipe'], ['Moisés pastor', '40 años después'], ['Oveja comilona', 'se lo come todo'], ['Aarón', 'el hermano amable'], ['Faraón nuevo', 'gruñón larguirucho']];
+const fila = [[['berrinche', 'Se enoja'], ['pena', '«¿Qué hice?»']], [['asombro', '«¿Y esto?»'], ['pena', 'Excusas']], [['asombro', '¡Beee!'], ['dulce', 'Masticando']], [['asombro', 'Sorprendido'], ['dulce', 'Abrazo de hermano']], [['berrinche', 'Berrinche'], ['asombro', '¡¿Ranas?!']]];
+const cab = [P.cabezaMoises, P.cabezaMoises, P.cabezaOveja, P.cabezaAaron, P.cabezaFaraon2], fondo = ['#CFE6F2', '#F3D3AE', '#D6EBC2', '#CBE7C9', '#DCCBEC'];
+nom.forEach(([a, b], i) => { texto(x, a, cc[i], 1500, { tam: 56, color: LINEA }); texto(x, b, cc[i], 1552, { tam: 38, fuente: 'FredokaS', color: '#9A5B22' });
+  fila[i].forEach(([e, r], k) => { const cy = 1768 + k * 456, R = 184, c = elipse(cc[i], cy, R);
+    x.fillStyle = fondo[i]; x.fill(c); x.save(); x.clip(c); x.translate(cc[i], cy + [18, -22, 14, 6, 62][i]); const s = [1.12, 1.06, 1.5, 1.08, .86][i]; x.scale(s, s);
+    cab[i](x, { etapa: i ? 'pastor' : 'principe', expr: e, t: 1.2 + k, giro: k ? .25 : -.2, mirar: k ? [.3, .2] : [-.2, 0], orejas: k ? 0 : 1, mastica: i === 2 && k ? 1 : 0, coronaY: i === 4 && k ? -26 : 0, corona: i === 4 && k ? .12 : 0 });
+    x.restore(); trazo(x, c, LINEA, 8); texto(x, r, cc[i], cy + R + 50, { tam: 38, fuente: 'FredokaS', color: LINEA }); }); });
+// Franja inferior: la luz del arbusto y la rana
+const y0 = 2494, f = suave([[60, y0, 1], [W - 60, y0, 1], [W - 60, H - 50, 1], [60, H - 50, 1]]); x.save(); x.beginPath(); x.roundRect(60, y0, W - 120, H - 50 - y0, 46); x.clip();
+const n = x.createLinearGradient(0, y0, 0, H); n.addColorStop(0, '#4B4A86'); n.addColorStop(1, '#C97B6B'); x.fillStyle = n; x.fillRect(0, y0, W, 600); x.fillStyle = '#C98B62'; x.fillRect(0, H - 120, W, 200);
+arbusto(x, { x: 420, y: H - 88, esc: .62, t: 1.3, luz: .3 }); sopa(x, { x: 1800, y: H - 84, esc: .8, t: 1, dentro: (c) => rana(c, { x: 0, y: -150, esc: .92, t: 1, estira: .7, abre: .8, mirar: [0, -.2] }) }); x.restore();
+x.strokeStyle = LINEA; x.lineWidth = 8; x.beginPath(); x.roundRect(60, y0, W - 120, H - 50 - y0, 46); x.stroke();
+['Dios: solo la luz del arbusto,', 'sin figura, cara ni manos.'].forEach((s, i) => texto(x, s, 1090, y0 + 176 + i * 62, { tam: 50, color: '#FFF3C9', borde: LINEA, lw: 12 })); texto(x, 'Las hojas siguen verdes e intactas.', 1090, y0 + 306, { tam: 38, fuente: 'FredokaS', color: '#FFE3B8' });
+fs.writeFileSync(process.argv[2] ?? 'lamina.png', cv.toBuffer('image/png'));

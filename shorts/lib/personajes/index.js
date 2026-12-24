@@ -3,3 +3,7 @@ export { jocabed, cabezaJocabed } from './jocabed.js';
 export { maria, cabezaMaria } from './maria.js';
 export { princesa, cabezaPrincesa } from './princesa.js';
 export { faraon, cabezaFaraon } from './faraon.js';
+export { moises, cabezaMoises } from './moises.js';
+export { aaron, cabezaAaron } from './aaron.js';
+export { faraon2, cabezaFaraon2 } from './faraon2.js';
+export { oveja, cabezaOveja } from './oveja.js';
