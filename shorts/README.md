@@ -26,7 +26,8 @@ Animación 2D dibujada con código (canvas) y exportada con ffmpeg. Solo herrami
 1. Copia `guion.json` a `episodios/03-.../` y cambia los textos. `subtitulos` indica cuántas palabras van en cada grupo.
 2. Voz y tiempos: `.venv/bin/python herramientas/voz.py EP` y luego `.venv/bin/python herramientas/boca.py EP`.
    Con `"entonaPreguntas": true` dentro de `voz`, cada «¿...?» del guion se entona sola como pregunta.
-   Si alguna suena rara, ajústala con `"preguntas"` en esa escena (ver las escenas 4, 6 y 8 del ep. 2).
+   Si una frase sale mal pronunciada, ponla en `"separa"` de su escena para que se diga aparte (ver la escena 5 del ep. 2).
+   Si alguna pregunta suena rara, ajústala con `"preguntas"` en esa escena (ver las escenas 4, 6 y 8 del ep. 2).
 3. Escribe las escenas. `E.w('palabra')` da el segundo en que se dice esa palabra: así todo se sincroniza solo.
 4. Revisa fotogramas: `node herramientas/render.mjs EP hoja salida.png 1.5,3,4.2`.
 5. Música: escribe `episodios/NN/musica.py` con `from instrumentos import *`. Los instrumentos, los efectos y el tema de la serie están en `herramientas/instrumentos.py`.

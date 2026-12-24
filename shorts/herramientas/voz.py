@@ -26,9 +26,10 @@ def recorta(a, ws):  # quita el silencio de los bordes para que las pausas entre
 def escena(e):
     ve = e.get('velocidad', vel)
     if e.get('pregunta'): return pregunta(k, e['texto'], v['nombre'], v['idioma'], ve)  # Kokoro no sube el tono en las preguntas: ver pregunta.py
-    if not v.get('entonaPreguntas') or '¿' not in e['texto']: return afirma(e['texto'], ve)
-    # separa cada ¿...? del resto, la entona aparte y vuelve a unir con pausas
-    trozos = [q.strip() for q in re.split(r'(«?¿[^?]*\?»?,?)', e['texto']) if q.strip()]; assert ' '.join(trozos) == e['texto'], trozos
+    # se dicen aparte y se vuelven a unir con pausas: cada ¿...? (con su entonación) y las frases de "separa" (cuando pegadas al resto salen mal pronunciadas)
+    aparte = [re.escape(q) for q in e.get('separa', [])] + ([r'«?¿[^?]*\?»?,?'] if v.get('entonaPreguntas') and '¿' in e['texto'] else [])
+    if not aparte: return afirma(e['texto'], ve)
+    trozos = [q.strip() for q in re.split(f"({'|'.join(aparte)})", e['texto']) if q.strip()]; assert ' '.join(trozos) == e['texto'], trozos
     a, ws, aj = np.zeros(0, np.float32), [], iter(e.get('preguntas', []))  # aj: ajustes de cada pregunta, en orden
     for i, q in enumerate(trozos):
         if '¿' in q: o = dict(next(aj, {})); b, w = recorta(*pregunta(k, q, v['nombre'], v['idioma'], o.pop('velocidad', ve), **o))

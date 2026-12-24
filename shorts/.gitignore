@@ -7,3 +7,4 @@ __pycache__/
 episodios/*/musica.wav
 episodios/*/efectos.wav
 episodios/*/mezcla.wav
+episodios/*/mezcla.tmp.wav

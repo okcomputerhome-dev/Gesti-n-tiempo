@@ -31,7 +31,7 @@ for i, m in enumerate([50, 53, 55, 56, 57, 61]): pon(mus, ac + i*bt, pizz(m), .1
 # 5. La voz: colchón que se abre y una campanita por palabra, siempre subiendo
 s = E[5]; t0 = s['inicio']; ha = w(5, 'moisés') - .1; er = w(5, 'era') - .05; bt = (ha - t0)/2; lecho(t0, bt, [(0, [50, 57, 62], 2)], .11); arpegio(t0, bt, [(0, D[1:], 2)], .08)
 bt = (er - ha)/6; lecho(ha, bt, [(0, G[1:], 2), (2, Em[1:], 1), (3, [45, 52, 57, 61], 1), (4, Bm[1:], 1), (5, A[1:], 1)], .14); esc = [62, 66, 67, 69, 71, 73, 74, 76, 78, 81]
-for i, x in enumerate(E[5]['palabras'][4:14]): pon(mus, x['i'], caja(esc[i] + 12), .09, -.3 + i*.06); pon(mus, x['i'], arpa(esc[i]), .1, .2)
+for i, x in enumerate(E[5]['palabras'][4:14]): pon(mus, x['i'] + .05, caja(esc[i] + 12), .065, -.3 + i*.06); pon(mus, x['i'] + .05, arpa(esc[i]), .08, .2)
 lustre(er, [38, 50, 57, 62, 66, 69, 74, 78, 81, 86, 90], .05, .11); lecho(er, 1., [(0, D, s['fin'] - er + .2)], .2); sec(mus, er, 1., [(.25, 78, .5), (.75, 81, .9)], flauta, .08)
 # 6. Excusas: el fagot del faraón y luego un vals de pretextos
 s = E[6]; t0 = s['inicio']; va = w(6, 'vas'); my = w(6, 'y'); yo = w(6, 'yo'); lecho(t0, 1., [(0, [50, 57, 62, 66], va - t0)], .1); n = 8; bt = (my - va)/n
@@ -39,7 +39,7 @@ for i, m in enumerate([50, 53, 52, 49, 50, 45, 46, 44]): pon(mus, va + i*bt, fag
 bt = (yo - my)/8; sec(mus, my, bt, [(0, 62), (1, 66), (2, 69), (3, 68), (3.5, 69), (4, 74), (4.5, 73), (5, 71), (5.5, 69), (6, 67), (6.5, 66), (7, 64)], marimba, .15); [pon(mus, my + b*bt, pizz(m), .13) for b, m in [(0, 38), (2, 45), (4, 43), (6, 45)]]; [pon(mus, my + (b + 1)*bt, pizz(m), .06, .3) for b in (0, 2, 4, 6) for m in (57, 62)]
 nb = 15; bt = (s['fin'] - yo)/nb; ac3 = [Dm, Dm, Bb, A, Dm]
 for k, c in enumerate(ac3): pon(mus, yo + k*3*bt, pizz(c[0] - (12 if c[0] > 48 else 0)), .19); [pon(mus, yo + (k*3 + q)*bt, pizz(m), .07, .3) for q in (1, 2) for m in c[2:4]]; [pon(mus, yo + (k*3 + q)*bt, huevito(), .05, .4) for q in (1, 2)]
-sec(mus, yo, bt, [(0, 69), (1, 74), (3, 73), (3.5, 74), (4, 76), (5, 77), (6, 74), (7, 70), (8, 65), (9, 64), (9.5, 65), (10, 67), (11, 61), (12, 62), (13, 61), (13.5, 59), (14, 57)], marimba, .13, -.1); sec(mus, yo, bt, [(12, 50), (13, 49), (14, 45)], lambda m: fagot(m, .2), .13)
+sec(mus, yo, bt, [(0, 69), (1, 74), (3, 73), (3.5, 74), (4, 76), (5, 77), (6, 74), (7, 70), (8, 65), (9, 64), (9.5, 65), (10, 67), (11, 61), (12, 62), (13, 61), (13.5, 59), (14, 57)], marimba, .13, -.1); sec(mus, yo, bt, [(12, 50), (14, 45)], lambda m: fagot(m, .2), .07)
 # 7. La promesa: nana cálida; Aarón llega con el tema
 s = E[7]; t0 = s['inicio']; hs = w(7, 'hasta') - .1; bt = (hs - t0)/8; lecho(t0, bt, [(0, G[1:], 2), (2, Em[1:], 2), (4, D[1:], 2), (6, A[1:], 2)], .15); arpegio(t0, bt, [(0, G[1:], 2), (2, Em[1:], 2), (4, D[1:], 2), (6, A[1:], 2)], .1); sec(mus, t0, bt, [(0, 71, 1.4), (2, 74, 1.4), (4, 78, 1.4), (5.5, 76, .5), (6, 73, 1.6)], flauta, .08, .15); lustre(w(7, 'yo'), [62, 66, 69, 74, 78, 81, 86], .07, .08, caja)
 bt = (s['fin'] - hs)/8; arpegio(hs, bt, [(0, D[1:], 2), (2, G[1:], 1), (3, A[1:], 1), (4, Bm[1:], 2), (6, G[1:], 1), (7, A[1:], 1)], .11); bajo(hs, bt, [(0, 38), (2, 43), (3, 45), (4, 47), (6, 43), (7, 45)], .14); sec(mus, hs, bt, tema, marimba, .15); sec(mus, hs, bt, [(a, m + 12, d) for a, m, d in tema if a >= 4], flauta, .06, .25); [pon(mus, hs + i*bt/2, huevito(), .05, .4) for i in range(16)]; lecho(hs, bt, [(4, Bm[1:], 2), (6, [43, 55, 59, 62], 2)], .12)
@@ -86,7 +86,7 @@ pon(fx, va + .05, plop(300, 760, .16), .15, .3); [pon(fx, w(6, 'liberar') + i*.2
 ls = w(6, 'lista'); pon(fx, w(6, 'sacó') + .08, papel(.25), .12); pon(fx, ls, papel(.4), .2); pon(fx, ls + .28, papel(1.), .22, .2); [pon(fx, ls + .3 + i*.12, cencerro(1200), .04, .5) for i in range(3)]
 t = yo + .15; k = 0
 while t < E[6]['fin'] - .3: pon(fx, t, mordisco(), .075 if k % 4 != 3 else .03, .4); t += .2 if k % 4 != 3 else .36; k += 1
-pon(fx, w(6, 'hablo') + .07, plop(420, 900, .13), .15, .2)
+pon(fx, w(6, 'hablo') - .2, plop(420, 900, .13), .1, .2)  # antes de la palabra, para no taparla
 # promesa y abrazo
 re = w(7, 'respondió')
 for i in range(12): pon(fx, re + .1 + i*.09, tin(rng.uniform(2200, 4600)), .035, rng.uniform(-.6, .4))

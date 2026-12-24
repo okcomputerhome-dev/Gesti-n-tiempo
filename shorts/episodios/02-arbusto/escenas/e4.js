@@ -4,7 +4,7 @@ import { moises, oveja } from '../../../lib/personajes/index.js'; import { arbus
 export default function (ctx, t, E) {
   const vi = E.w('vio'), ra = E.w('rarísimo'), un = E.w('un', 1) - .42, no = E.w('no'), es = E.w('y') - .32, pe = E.w('pensó'), ac = E.w('y', 1) - .1, BX = 1400, BY = 1500;
   const V = 250, dist = V * Math.min(t + 1, vi + .1 + 1) + (t > vi + .1 ? V * .15 * (1 - Math.exp(-(t - vi - .1) / .15)) : 0), anda = 1 - clamp((t - vi - .1) / .25), pun = clamp((t - ac) / (E.d + .25 - ac)), av = 300 * pun;
-  const cam = { x: pista(t, [[-.3, 560], [un, 1310, .75], [es, 570, .55], [ac - .1, 960, 1.15]]) + Math.sin(t * .7) * 8, y: pista(t, [[-.3, 960], [un, 1080, .75], [es, 1010, .55], [ac, 985, 1]]), z: pista(t, [[-.3, 1], [un, 1.12, .75], [un + .75, 1.3, 1.9], [es, 1.24, .55], [ac, .93, 1]]), r: Math.sin(t * .6) * .004 };
+  const cam = { x: pista(t, [[-.3, 560], [un, 1400, .75], [es, 570, .55], [ac - .1, 960, 1.15]]) + Math.sin(t * .7) * 8, y: pista(t, [[-.3, 960], [un, 1080, .75], [es, 1010, .55], [ac, 985, 1]]), z: pista(t, [[-.3, 1], [un, 1.2, .75], [un + .75, 1.34, 1.9], [es, 1.24, .55], [ac, .93, 1]]), r: Math.sin(t * .6) * .004 };
   desierto(ctx, t, cam, { hora: 'tarde', ox: 0, solXY: [330, 760], solR: 92 });
   capa(ctx, cam, 1, () => {
     roca(ctx, 1075, 1330, .55, '#B77E66', '#96604F'); roca(ctx, 1790, 1400, 1.05, '#B77E66', '#96604F'); roca(ctx, -120, 1330, .7, '#B77E66', '#96604F');
