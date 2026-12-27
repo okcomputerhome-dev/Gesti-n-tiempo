@@ -1,0 +1,53 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "what is free this month after the fixed expenses (or what is still missing to cover them), the income entered so far, each fixed expense with its amount and state (paid, covered, missing), add an income, add a fixed expense",
+  "asked": "none",
+  "theme": null,
+  "manner": null,
+  "play": false,
+  "build": "subs",
+  "ideas": [
+    {
+      "name": "Income fills the month",
+      "body": "level: 1 thick bar cut into the fixed expenses, income fills it from the start",
+      "move": "level",
+      "holds": "the fill is the income, each cut is 1 fixed expense at its true share, the hero says what is free or missing",
+      "own": false,
+      "ground": "#0F4C45, #0B3A35, #F2C14E, #FFFFFF, dark twin #0A2E2A",
+      "rows": "name in semibold, amount at the end, a tick box in front, the state in soft words",
+      "fit": 5
+    },
+    {
+      "name": "Envelopes on the table",
+      "body": "keys: 1 tile for each fixed expense, lit once the income covers it",
+      "move": "tiles",
+      "holds": "a tile is 1 expense, its fill says covered or not, the hero counts what is free",
+      "own": false,
+      "ground": "#F4D35E, #E8C23A, #1D3557, #FFFFFF, dark twin #4A3C0A",
+      "rows": "2 tiles side by side with name over amount",
+      "fit": 3
+    },
+    {
+      "name": "Price tag rows",
+      "body": "list: a tag at the end of each row holds the amount of the expense",
+      "move": "tag",
+      "holds": "the tag has the amount, its tone says paid or pending, the head says what is free",
+      "own": false,
+      "ground": "#1F4E8C, #173B6B, #FF8A5B, #FFFFFF, dark twin #112C50",
+      "rows": "name at the start, tag at the end",
+      "fit": 4
+    },
+    {
+      "name": "Quiet balance",
+      "body": "count: 1 large sum and 1 box with income minus fixed",
+      "move": "split",
+      "holds": "the sum is what is free, the box has income and fixed side by side",
+      "own": false,
+      "ground": "#FFFFFF, #EEF1F4, #1B1F24, #2F7D5B, dark twin #14181C",
+      "rows": "name and amount on 1 line, a thin tick",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "harness": "2.0",
+  "platform": "android",
+  "name": "Presupuesto del mes",
+  "prompt": "Necesito crear un widget para mi celular para gestionar este mi presupuesto realizando los gastos fijos en los ingresos que yo vaya colocando este en el momento en que se dé. Que pueda visualizar los ingresos que voy registrando y los gastos fijos; si los ingresos quedan en negativo, indícame el monto que necesito para que sean positivos.",
+  "look": {
+    "level": 3,
+    "style": "Income fills the month",
+    "move": "level",
+    "idea": "What is free after the fixed expenses",
+    "hero": "The sum that is free, or still missing",
+    "archetype": "level",
+    "palette": "light blue ground, deep blue fill, white for what is free",
+    "type": "default, sum bold, names semibold over soft meta"
+  },
+  "hosts": [],
+  "connector": null,
+  "input": {
+    "action": "add",
+    "hint": "Nombre y monto: Luz 90 (0 lo borra)",
+    "sample": "Sueldo 1500"
+  },
+  "updates": [
+    {
+      "kind": "clock",
+      "origin": "inferred",
+      "every": 1440
+    }
+  ]
+}
