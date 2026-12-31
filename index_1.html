@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cuatro Listas — Gestión del tiempo</title>
+<meta name="claude:search" content="Gestor de tareas en español con cuatro listas (todas, prioridades, hoy y realizadas), matriz de urgente e importante, cierre del día y registro de lo hecho. Incluye una lista de compras por voz: se dice «hay que comprar leche y pan» y cada producto queda anotado. Papel cuadriculado con resaltador amarillo.">
 <meta name="theme-color" content="#eef1ea">
 <link rel="manifest" href='data:application/manifest+json,{"name":"Cuatro%20Listas","short_name":"4%20Listas","start_url":".","display":"standalone","background_color":"%23eef1ea","theme_color":"%23eef1ea","icons":[{"src":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20fill%3D%27%23eef1ea%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2748%27%20width%3D%27124%27%20height%3D%2722%27%20fill%3D%27%23f5d547%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2792%27%20width%3D%2792%27%20height%3D%278%27%20fill%3D%27%231e2a22%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%27116%27%20width%3D%2792%27%20height%3D%278%27%20fill%3D%27%231e2a22%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%27140%27%20width%3D%2760%27%20height%3D%278%27%20fill%3D%27%23a9b3a6%27%2F%3E%3C%2Fsvg%3E","sizes":"any","type":"image/svg+xml"}]}'>
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20fill%3D%27%23eef1ea%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2748%27%20width%3D%27124%27%20height%3D%2722%27%20fill%3D%27%23f5d547%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2792%27%20width%3D%2792%27%20height%3D%278%27%20fill%3D%27%231e2a22%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%27116%27%20width%3D%2792%27%20height%3D%278%27%20fill%3D%27%231e2a22%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%27140%27%20width%3D%2760%27%20height%3D%278%27%20fill%3D%27%23a9b3a6%27%2F%3E%3C%2Fsvg%3E">
@@ -20,11 +21,16 @@
   --r:3px;
 }
 @media (prefers-color-scheme:dark){
-  :root{
+  :root:not([data-theme=light]){
     --paper:#161d19; --grid:#212b25; --ficha:#1c2520; --linea:#334036;
     --ink:#e7ede6; --ink-soft:#a8b4a8; --ink-mute:#7d8a7e;
     --marca:#f5d547; --lapiz-rojo:#e3705c; --tic:#68b184;
   }
+}
+:root[data-theme=dark]{
+    --paper:#161d19; --grid:#212b25; --ficha:#1c2520; --linea:#334036;
+    --ink:#e7ede6; --ink-soft:#a8b4a8; --ink-mute:#7d8a7e;
+    --marca:#f5d547; --lapiz-rojo:#e3705c; --tic:#68b184;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -36,7 +42,7 @@ body{
   padding-bottom:86px;
 }
 .wrap{max-width:600px;margin:0 auto;padding:0 14px}
-header{padding:18px 0 10px}
+header{padding:calc(18px + env(safe-area-inset-top)) 0 10px}
 .marca-app{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute)}
 h1{font-family:var(--serif);font-size:25px;font-weight:400;margin:2px 0 0;letter-spacing:-.01em}
 .fecha{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-top:4px}
@@ -59,7 +65,8 @@ h1{font-family:var(--serif);font-size:25px;font-weight:400;margin:2px 0 0;letter
 .f-prio1 .txt{font-family:var(--serif);font-size:19px;line-height:1.3;position:relative;display:inline}
 .f-prio1 .txt::after{content:"";position:absolute;left:-3px;right:-5px;top:14%;bottom:8%;background:var(--marca);mix-blend-mode:multiply;border-radius:2px 7px 3px 8px;transform:rotate(-.5deg);pointer-events:none}
 .f-prio1.hecha .txt::after{opacity:.4}
-@media (prefers-color-scheme:dark){.f-prio1 .txt::after{mix-blend-mode:normal;background:rgba(245,213,71,.22)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .f-prio1 .txt::after{mix-blend-mode:normal;background:rgba(245,213,71,.22)}}
+:root[data-theme=dark] .f-prio1 .txt::after{mix-blend-mode:normal;background:rgba(245,213,71,.22)}
 .f-obj .txt{font-size:16px}
 .slot{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:5px}
 /* botones */
@@ -121,7 +128,8 @@ nav .pin{display:block;font-family:var(--sans);font-size:16px;line-height:1.1;ma
 #cMic{width:100%;min-height:64px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--marca);color:#1e2a22;border:0;font-size:19px;font-weight:600}
 #cMic svg{width:26px;height:26px}
 #cMic.on{background:var(--lapiz-rojo);color:#fff}
-@media (prefers-color-scheme:dark){#cMic.on{color:#161d19}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #cMic.on{color:#161d19}}
+:root[data-theme=dark] #cMic.on{color:#161d19}
 #cEstado{margin:0 0 10px;overflow-wrap:anywhere}
 #cEstado:empty{display:none}
 #cEstado.vivo{font-family:var(--serif);font-size:20px;line-height:1.3}
@@ -136,6 +144,9 @@ nav .pin{display:block;font-family:var(--sans);font-size:16px;line-height:1.1;ma
 .compra.hecha .cant{background:none;color:var(--ink-mute);font-weight:400}
 .compra .ico{border-color:transparent;color:var(--ink-soft);width:42px;min-height:44px;padding:0;flex:none;display:grid;place-items:center}
 .compra .ico svg{width:20px;height:20px}
+#cMic:disabled{opacity:.6;cursor:default}
+#sync{color:var(--lapiz-rojo)}
+#sync:empty{display:none}
 /* modal */
 .fondo{position:fixed;inset:0;background:rgba(20,28,22,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .modal{background:var(--paper);border:1px solid var(--ink);border-radius:var(--r) var(--r) 0 0;width:100%;max-width:600px;max-height:88vh;overflow:auto;padding:16px}
@@ -154,6 +165,7 @@ nav .pin{display:block;font-family:var(--sans);font-size:16px;line-height:1.1;ma
     <div class="marca-app">Cuatro listas · todas · prioridades · hoy · realizadas</div>
     <h1 id="titulo">Hoy</h1>
     <div class="fecha" id="fecha"></div>
+    <div class="fecha" id="sync" role="status"></div>
     <div class="norte-strip oculto" id="norteStrip"></div>
   </header>
   <main id="vista" aria-live="polite"></main>
@@ -188,7 +200,9 @@ nav .pin{display:block;font-family:var(--sans);font-size:16px;line-height:1.1;ma
 /* ============================================================
    Cuatro Listas — implementación del método del documento
    "GESTION_DEL_TIEMPO.docx" (cuatro listas + matriz Eisenhower
-   + ritual de cierre del día). Sin servidor, sin internet.
+   + ritual de cierre del día). Abierto como archivo guarda en el
+   navegador; abierto en Claude guarda en la cuenta y se ve igual
+   en todos los dispositivos.
    ============================================================ */
 
 const CLAVE = "cuatro-listas.v1";
@@ -250,9 +264,103 @@ const T = id => S.tareas.find(t => t.id === id);
 
 let pendienteGuardar = null;
 function guardar(){
+  if (Nube.hay){ Nube.guardar(); return; }   // al instante: un cambio de otro dispositivo no debe pisarlo
   clearTimeout(pendienteGuardar);
   pendienteGuardar = setTimeout(() => { Almacen.escribir(S); }, 120);
 }
+
+/* ---------- nube: un documento por tarea, compra y ajuste, en el espacio privado de la cuenta ---------- */
+const Nube = (() => {
+  const hay = !!(window.claude && typeof window.claude.use === "function");
+  const K = "cuatro-listas.nube.v1", ESPERA = "Sin conexión con tu cuenta: queda en este dispositivo y se sube solo.";
+  let cola = new Map(), nube = new Map(), dueno = null, col = null, lista = !hay, enviando = false, error = null, solo = false, disco = true, reintento;
+  const sello = o => JSON.stringify(Object.keys(o).filter(k => o[k] !== undefined).sort().map(k => [k, o[k]]));
+  const vigente = () => { const m = new Map([...nube, ...cola]); for (const [k,v] of m) if (!v) m.delete(k); return m; };
+  function disk(){ try{ localStorage.setItem(K, JSON.stringify({ dueno, cola:[...cola], nube:[...nube] })); disco = true; }catch(e){ disco = false; } }
+  const clave = c => encodeURIComponent(c.trim().toLowerCase()).replace(/[!*'()]/g, x => "%" + x.charCodeAt(0).toString(16)).replace(/%/g, "+").slice(0,180);
+
+  function aDocs(){
+    const m = new Map(), base = new Set(estadoInicial().cats);
+    S.tareas.forEach(t => m.set("t_" + t.id, t));
+    S.compras.forEach((c,k) => m.set("c_" + c.id, { ...c, t: c.t || k + 1 }));
+    S.cats.forEach((c,k) => { if (!base.has(c)) m.set("k_" + clave(c), { v:c, t:k }); });
+    ["semana","mes","trimestre"].forEach(k => { if (S.norte[k] || vigente().has("n_" + k)) m.set("n_" + k, { v:S.norte[k] || "" }); });
+    if (S.destinoCaptura !== "hoy" || vigente().has("a_destino")) m.set("a_destino", { v:S.destinoCaptura });
+    return new Map([...m].map(([k,v]) => [k, JSON.parse(JSON.stringify(v))]));
+  }
+  function aEstado(m){
+    const e = estadoInicial(), de = p => [...m].filter(([k]) => k.startsWith(p)).map(([,v]) => ({ ...v }));
+    e.tareas  = de("t_").sort((a,b) => (b.creado||"").localeCompare(a.creado||"") || (a.id < b.id ? -1 : 1));
+    e.compras = de("c_").sort((a,b) => a.t - b.t);
+    de("k_").sort((a,b) => a.t - b.t).forEach(c => { if (!e.cats.includes(c.v)) e.cats.push(c.v); });
+    ["semana","mes","trimestre"].forEach(k => { if (m.has("n_" + k)) e.norte[k] = m.get("n_" + k).v; });
+    if (m.has("a_destino")) e.destinoCaptura = m.get("a_destino").v;
+    return e;
+  }
+  function firma(m){ return JSON.stringify([...m].map(([k,v]) => k + sello(v)).sort()); }
+  function aplicar(){
+    if (firma(vigente()) === firma(aDocs())) return false;
+    const { tareas, compras, cats, norte, destinoCaptura } = aEstado(vigente());
+    Object.assign(S, { tareas, compras, cats, norte, destinoCaptura });
+    return true;
+  }
+  function decir(){
+    document.getElementById("sync").textContent =
+      !lista ? "" : cola.size && !disco && (error || solo) ? "No se pudo guardar. Exporta un respaldo desde Registro."
+      : error && error.code === "quota_exceeded" ? "Tu espacio está lleno: lo último queda solo en este dispositivo."
+      : error || solo ? ESPERA : cola.size > 5 ? `Guardando… faltan ${cola.size}` : "";
+  }
+  function guardar(){
+    const antes = vigente(), ahora = aDocs();
+    ahora.forEach((v,k) => { if (!antes.has(k) || sello(antes.get(k)) !== sello(v)) cola.set(k, v); });
+    antes.forEach((v,k) => { if (!ahora.has(k)) cola.set(k, null); });
+    disk(); decir(); enviar();
+  }
+  async function enviar(){
+    if (!col || enviando || !cola.size) return;
+    enviando = true; clearTimeout(reintento); let falla = null; const saltar = new Set();
+    for (;;){
+      const e = [...cola].find(([k]) => !saltar.has(k)); if (!e) break;
+      const [k,v] = e;
+      try{
+        if (v) await col.doc(k).set(v); else await col.doc(k).delete();
+        if (v) nube.set(k, v); else nube.delete(k);
+        if (cola.get(k) === v) cola.delete(k);
+        disk();
+      }catch(x){ falla = x || {}; if (falla.code !== "invalid_argument") break; saltar.add(k); }
+      decir();
+    }
+    enviando = false; error = falla; decir();
+    if (falla) reintento = setTimeout(enviar, 12000);
+  }
+  function abrir(){ if (lista) return false; lista = true; return true; }
+  function recibir(s){
+    if (s.metadata && s.metadata.fromCache && !s.docs.length) return;      // vacío sin confirmar: no significa que no haya nada
+    nube = new Map(s.docs.map(d => [d.id, d.data()])); disk();
+    const primera = abrir(), cambio = aplicar();
+    if (!(s.metadata && s.metadata.fromCache)) solo = false;
+    decir(); if (primera || cambio) refrescar();
+  }
+  async function iniciar(){
+    try{
+      const g = JSON.parse(localStorage.getItem(K) || "null");
+      if (g){ dueno = g.dueno; cola = new Map(g.cola); nube = new Map(g.nube); if (cola.size || nube.size){ aplicar(); lista = true; } }
+    }catch(e){}
+    const tarde = setTimeout(() => { solo = true; abrir(); decir(); refrescar(); }, 10000);
+    try{
+      const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+      const id = user && await user.id();
+      if (!db || !id) throw {};
+      if (dueno && dueno !== id){ cola = new Map(); nube = new Map(); aplicar(); refrescar(); }   // otra cuenta en el mismo navegador
+      dueno = id; col = db.collection("data/users/" + id);
+      col.onSnapshot(s => { if (!(s.metadata && s.metadata.fromCache)) clearTimeout(tarde); recibir(s); },
+                     e => { clearTimeout(tarde); error = e || {}; abrir(); decir(); refrescar(); });
+      enviar();
+    }catch(e){ clearTimeout(tarde); solo = true; abrir(); decir(); refrescar(); }
+  }
+  addEventListener("online", enviar);
+  return { hay, iniciar, guardar, get lista(){ return lista; }, get solo(){ return solo; } };
+})();
 
 /* ---------- selectores ---------- */
 const prioridadesDe = dia => S.tareas.filter(t => t.prio > 0 && t.dia === dia && t.estado !== "descartada").sort((a,b) => a.prio - b.prio);
@@ -310,6 +418,25 @@ function aviso(txt, conUndo){
   clearTimeout(tToast); tToast = setTimeout(ocultarAviso, 5000);
 }
 function ocultarAviso(){ document.getElementById("toast").style.display = "none"; }
+
+/* ---------- diálogo: devuelve la opción tocada, o null ---------- */
+function preguntar({ titulo, texto, campo, opciones }){
+  const host = document.getElementById("modalHost"), antes = document.activeElement;
+  ocultarAviso();
+  host.innerHTML = `<div class="fondo" id="fondo"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
+    <h2>${esc(titulo)}</h2>${texto ? `<p class="nota" style="margin-bottom:12px">${esc(texto)}</p>` : ""}
+    ${campo ? `<input type="text" id="pregTxt" aria-label="${esc(campo)}" autocomplete="off" style="margin:8px 0">` : ""}
+    <div class="acciones" style="gap:8px">${opciones.map((o,i) => `<button type="button" data-op="${i}" class="${i ? "" : "principal"}">${esc(o)}</button>`).join("")}
+      <button type="button" class="mini" data-op="-1">cancelar</button></div></div></div>`;
+  return new Promise(ok => {
+    const fin = i => { const v = host.querySelector("#pregTxt"); const t = v ? v.value.trim() : ""; host.innerHTML = "";
+      if (antes && antes.isConnected) antes.focus(); ok(i < 0 ? null : campo ? t || null : i); };
+    host.querySelectorAll("[data-op]").forEach(b => b.onclick = () => fin(Number(b.dataset.op)));
+    host.querySelector("#fondo").onclick = e => { if (e.target.id === "fondo") fin(-1); };
+    host.querySelector(".modal").onkeydown = e => { if (e.key === "Escape") fin(-1); if (e.key === "Enter" && e.target.id === "pregTxt") fin(0); };
+    (host.querySelector("#pregTxt") || host.querySelector("[data-op]")).focus();
+  });
+}
 
 /* ---------- fragmentos ---------- */
 function fichaPrio(t){
@@ -554,7 +681,8 @@ function vistaRegistro(){
 
   h += `<div class="rot">Respaldo</div>
   <div class="ficha">
-    <p class="nota" style="margin-top:0">Los datos viven solo en este navegador (${Almacen.modo === "local" ? "guardado activo" : Almacen.modo === "host" ? "guardado en el visor de Claude" : "⚠ sin guardado: al cerrar se pierde, descarga el archivo y ábrelo en tu navegador"}). No hay nube ni sincronización: para pasar de PC a celular usa el respaldo.</p>
+    <p class="nota" style="margin-top:0">${Nube.hay ? (Nube.solo ? "Ahora mismo no hay conexión con tu cuenta de Claude: lo que anotes queda en este dispositivo y se sube solo cuando vuelva." : "Tus listas se guardan en tu cuenta de Claude: verás lo mismo en tu PC y en tu celular. ¿Usabas antes la app en un archivo? Expórtala desde allá e impórtala aquí.")
+      : `Los datos viven solo en este navegador (${Almacen.modo === "local" ? "guardado activo" : Almacen.modo === "host" ? "guardado en el visor de Claude" : "⚠ sin guardado: al cerrar se pierde, descarga el archivo y ábrelo en tu navegador"}). No hay nube ni sincronización: para pasar de PC a celular usa el respaldo.`}</p>
     <div class="acciones">
       <button type="button" id="btnExp">Exportar respaldo (.json)</button>
       <button type="button" id="btnImp">Importar respaldo</button>
@@ -656,14 +784,14 @@ function procesar(t){
   const{accion,cosas}=entender(t);
   if(!cosas.length){aviso(`No reconocí un producto en «${t.trim()}».`,false);return false}
   let l=S.compras.slice(),hubo=false;const dichos=[],ya=[];
-  cosas.forEach(c=>{
+  cosas.forEach((c,k)=>{
     const igual=l.filter(i=>raiz(i.n)===raiz(c.n)),o=igual.find(i=>!i.ok)||(accion==="borrar"?igual[0]:null);
     if(accion!=="anotar"){
       if(!o){ya.push(c.n);return}
       l=accion==="borrar"?l.filter(i=>i!==o):l.map(i=>i===o?{...o,ok:true,h:Date.now()}:i);dichos.push(o.n);
     }else{
       if(o&&(!c.q||c.q===o.q)){ya.push(o.n);return}
-      const it=o?{...o,q:c.q}:{id:uid(),n:c.n,q:c.q,ok:false,h:0};
+      const it=o?{...o,q:c.q}:{id:uid(),n:c.n,q:c.q,ok:false,h:0,t:Date.now()+k/100};
       l=o?l.map(i=>i===o?it:i):[...l,it];dichos.push(verItem(it));
     }
     hubo=true;
@@ -716,56 +844,134 @@ $("cCopiar").onclick=async()=>{
   try{await navigator.clipboard.writeText(t);aviso("Lista copiada.",false)}catch(e){aviso("El navegador no permitió copiar.",false)}
 };
 
-/* voz: reconocimiento del propio navegador */
+/* voz: dictado de Claude si está disponible; si no, el reconocimiento del navegador */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let reco=null,texto="",sil;
+let dict=null,listo=!Nube.hay,on=false,firme="",tent="",sil,reco=null,sinVoz=false;
+const TECLADO="Aquí no hay acceso al micrófono. Toca el campo de abajo y usa el micrófono de tu teclado.";
 const estado=(t,vivo)=>{$("cEstado").textContent=t;$("cEstado").className=vivo?"vivo":""};
-const boton=()=>{$("cMic").classList.toggle("on",!!reco);$("cMic").lastElementChild.textContent=reco?"Listo, anotar":"Hablar"};
-function sinVoz(){$("cMic").classList.add("oculto");estado("Aquí no hay acceso al micrófono. Toca el campo de abajo y usa el micrófono de tu teclado.")}
-function cerrar(r,motivo){
-  if(reco!==r)return;reco=null;clearTimeout(sil);boton();estado("");
-  const t=texto.trim();texto="";
-  if(t){procesar(t);return}
-  if(["not-allowed","service-not-allowed","audio-capture"].includes(motivo))return sinVoz();
-  if(motivo==="network")return estado("El reconocimiento de voz necesita internet. Prueba otra vez o escríbelo.");
+function boton(){
+  const m=$("cMic");m.classList.toggle("on",on);m.disabled=!listo;m.classList.toggle("oculto",sinVoz);
+  m.lastElementChild.textContent=!listo?"Preparando micrófono…":on?"Listo, anotar":"Hablar";
+}
+function quitarVoz(){sinVoz=true;boton();estado(TECLADO)}
+function oir(){estado((firme+tent).trim()||"Te escucho…",true);espera((firme+tent).trim()?2200:9000)}
+function espera(ms){clearTimeout(sil);sil=setTimeout(parar,ms)}
+function empezar(){on=true;firme=tent="";ocultarAviso();boton();estado("Abriendo micrófono…")}
+function cerrar(motivo){
+  if(!on)return;on=false;clearTimeout(sil);boton();estado("");
+  const t=(firme+tent).trim();firme=tent="";
+  if(t)return procesar(t);
+  if(["not_granted","not-allowed","unavailable","service-not-allowed","audio-capture"].includes(motivo))return quitarVoz();
+  if(motivo==="dismissed")return estado("Falta tu permiso para usar el micrófono. Toca Hablar otra vez.");
+  if(["rate_limited","upstream_error","network"].includes(motivo))return estado("Falló el reconocimiento de voz. Prueba otra vez o escríbelo.");
   aviso("No escuché nada. Prueba otra vez.",false);
 }
-function parar(){const r=reco;if(!r)return;clearTimeout(sil);try{r.stop()}catch(e){}setTimeout(()=>cerrar(r,"fin"),2500)}
+function parar(){
+  if(!on)return;
+  clearTimeout(sil);
+  if(dict)dict.stop().then(()=>cerrar("stopped"),()=>cerrar("upstream_error"));
+  else if(reco){reco.stop();const r=reco;setTimeout(()=>{if(reco===r)cerrar("stopped")},2500)}
+}
 $("cMic").onclick=()=>{
-  if(reco)return parar();
-  if(!SR)return sinVoz();
-  let motivo;const r=reco=new SR();texto="";r.lang="es-PE";r.interimResults=true;r.continuous=false;
-  const espera=ms=>{clearTimeout(sil);sil=setTimeout(parar,ms)};
-  r.onstart=()=>{if(reco===r){estado("Te escucho…",true);espera(9000)}};
-  r.onresult=e=>{if(reco!==r)return;texto=[...e.results].map(x=>x[0].transcript.trim()).join(" ");estado(texto,true);espera(2200)};
-  r.onerror=e=>{motivo=e.error};r.onend=()=>cerrar(r,motivo);
-  ocultarAviso();boton();estado("Abriendo micrófono…");
-  try{r.start()}catch(e){cerrar(r,"network")}
+  if(on)return parar();
+  if(dict){const p=dict.start({language:"es"});empezar();p.catch(e=>cerrar(e?.code));return}
+  if(!SR)return quitarVoz();
+  let motivo;const r=reco=new SR();r.lang="es-PE";r.interimResults=true;r.continuous=false;
+  r.onstart=()=>{if(reco===r&&on)oir()};
+  r.onresult=e=>{if(reco!==r||!on)return;firme=[...e.results].map(x=>x[0].transcript.trim()).join(" ");oir()};
+  r.onerror=e=>{motivo=e.error};
+  r.onend=()=>{if(reco===r){cerrar(motivo);reco=null}};
+  empezar();try{r.start()}catch{cerrar("network");reco=null}
 };
-if(!SR)sinVoz();
+function vozLista(d){
+  if(listo&&!sinVoz&&!d)return;
+  if(d){
+    if(on)return;                            // no cambiar de motor a mitad de una frase
+    dict=d;sinVoz=false;
+    d.onPartial(e=>{if(on){tent=e.text&&firme&&!/^\s/.test(e.text)?" "+e.text:e.text;oir()}});
+    d.onFinal(e=>{if(on){firme+=e.text;tent="";oir()}});
+    d.onState(e=>{if(e.state==="listening"&&on)oir();if(e.state==="idle")cerrar(e.reason)});
+    if($("cEstado").textContent===TECLADO)estado("");
+  }
+  listo=true;boton();if(!d&&!SR)quitarVoz();
+}
+if(!listo){claude.use("dictation").then(vozLista,()=>vozLista(null));setTimeout(()=>{if(!listo)vozLista(null)},8000)}
+else if(!SR)quitarVoz();
+boton();
 return{pintar:pintarC,salir:parar};
 })();
 
 /* ---------- pintar ---------- */
 const TITULOS = { hoy:"Hoy", cuadrante:"El cuadrante", todas:"Lista todas", compras:"Lista de compras", cierre:"Cierre del día", registro:"Realizadas" };
-function pintar(){
+function pintar(quieto){
   document.getElementById("titulo").textContent = TITULOS[vista];
   document.getElementById("fecha").textContent = fechaLarga(hoyISO());
   const ns = document.getElementById("norteStrip");
   if (S.norte.semana){ ns.classList.remove("oculto"); ns.textContent = "norte de la semana: " + S.norte.semana; }
   else ns.classList.add("oculto");
 
-  const v = document.getElementById("vista"), enCompras = vista === "compras";
+  const v = document.getElementById("vista"), enCompras = vista === "compras" && Nube.lista;
   v.classList.toggle("oculto", enCompras);
   document.getElementById("compras").classList.toggle("oculto", !enCompras);
   if (enCompras) Compras.pintar();
-  v.innerHTML = enCompras ? "" : vista === "hoy" ? vistaHoy() : vista === "cuadrante" ? vistaCuadrante()
+  v.innerHTML = enCompras ? "" : !Nube.lista ? `<p class="nota">Cargando tus listas…</p>` : vista === "hoy" ? vistaHoy() : vista === "cuadrante" ? vistaCuadrante()
               : vista === "todas" ? vistaTodas() : vista === "cierre" ? vistaCierre() : vistaRegistro();
   document.querySelectorAll("nav button").forEach(b => {
     if (b.dataset.ir === vista) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
   });
   conectar();
-  try{ window.scrollTo(0,0); }catch(e){}
+  if (quieto !== true) try{ window.scrollTo(0,0); }catch(e){}
+}
+/* repinta por un cambio llegado de otro dispositivo, sin cortar lo que se está escribiendo */
+let porRepintar = false;
+function refrescar(){
+  const a = document.activeElement, enCaptura = !!a && a.id === "capTxt" && !a.value;   // campo vacío: se puede repintar y devolver el foco
+  if (!enCaptura && a && a.matches && a.matches("#vista input[type=text],#vista select,#cPend input[type=text]")){ porRepintar = true; return; }
+  porRepintar = false;
+  const txt = document.querySelector("#capTxt"), cat = document.querySelector("#capCat"), v = txt && txt.value, c = cat && cat.value;
+  pintar(true);
+  const t2 = document.querySelector("#capTxt"); if (v && t2){ t2.value = v; document.querySelector("#capCat").value = c; }
+  if (enCaptura && t2) t2.focus({ preventScroll:true });
+}
+document.addEventListener("focusout", () => { if (porRepintar) setTimeout(() => { if (porRepintar) refrescar(); }, 400); });
+
+/* ---------- importar un respaldo ---------- */
+async function importar(json){
+  let d;
+  try{ d = JSON.parse(json); if (!d || !Array.isArray(d.tareas)) throw 0; }
+  catch(e){ aviso("Ese archivo no es un respaldo válido de esta app.", false); return; }
+  const sanas = (l, texto) => (Array.isArray(l) ? l : []).filter(x => x && typeof x === "object" && x[texto])
+    .map(x => ({ ...x, id: /^[\w-]{1,80}$/.test(x.id) ? x.id : uid() }));
+  d.tareas = sanas(d.tareas, "texto");
+  const traeCompras = Array.isArray(d.compras); d.compras = sanas(d.compras, "n");
+  d.cats = Array.isArray(d.cats) ? d.cats.filter(c => typeof c === "string" && c.trim()) : [];
+  const n = d.tareas.length, m = d.compras.length;
+  let modo = 1;
+  if (S.tareas.length || S.compras.length){
+    modo = await preguntar({ titulo:"Importar respaldo",
+      texto:`El archivo trae ${n} tarea${n===1?"":"s"}${traeCompras ? ` y ${m} compra${m===1?"":"s"}` : ""}. Combinar agrega lo que te falta y no borra nada. Reemplazar borra las tareas que tienes ahora${traeCompras ? " y las compras" : "; tus compras se quedan"}.`,
+      opciones:["Combinar","Reemplazar"] });
+    if (modo === null) return;
+  }
+  if (modo === 0){
+    const falta = (mias, suyas) => { const ya = new Set(mias.map(x => x.id)); return suyas.filter(x => !ya.has(x.id)); };
+    S.tareas = [...S.tareas, ...falta(S.tareas, d.tareas)].sort((a,b) => (b.creado||"").localeCompare(a.creado||""));
+    // nunca dos prioridades en el mismo puesto del mismo día: manda la que ya estaba
+    const puestos = new Set();
+    S.tareas.slice().sort((a,b) => d.tareas.includes(a) - d.tareas.includes(b)).forEach(t => {
+      if (!t.prio || t.estado === "descartada") return;
+      const p = t.dia + "|" + t.prio; if (puestos.has(p)){ t.prio = 0; t.dia = null; } else puestos.add(p);
+    });
+    S.compras = [...S.compras, ...falta(S.compras, d.compras)];
+    d.cats.forEach(c => { if (!S.cats.includes(c)) S.cats.push(c); });
+    for (const k in S.norte) S.norte[k] = S.norte[k] || (d.norte && d.norte[k]) || "";
+  } else {
+    const compras = traeCompras ? d.compras : S.compras;   // un respaldo anterior a Compras no la vacía
+    S = Object.assign(estadoInicial(), d, { compras, norte: Object.assign(estadoInicial().norte, d.norte) });
+    if (!S.cats.length) S.cats = estadoInicial().cats;
+    S.verEntrantes = S.verObjs = S.verTodas = false;
+  }
+  ultimaAccion = null; guardar(); pintar(); aviso(modo === 0 ? "Respaldo combinado con lo que tenías." : "Respaldo importado.", false);
 }
 
 /* ---------- eventos ---------- */
@@ -814,20 +1020,30 @@ function conectar(){
     };
     btn.onclick = anotar;
     txt.onkeydown = e => { if (e.key === "Enter") anotar(); };
-    sel.onchange = () => {
+    sel.onchange = async () => {
       if (sel.value === "__nueva"){
-        const n = prompt("Nombre de la nueva categoría:");
-        if (n && n.trim()){ S.cats.push(n.trim()); guardar(); pintar(); const s2 = document.querySelector("#capCat"); if (s2) s2.value = n.trim(); }
-        else sel.value = "";
+        const escrito = txt.value; sel.value = "";
+        const n = await preguntar({ titulo:"Nueva categoría", campo:"Nombre de la categoría", opciones:["Crear"] });
+        if (!n) return;
+        if (!S.cats.includes(n)){ S.cats.push(n); guardar(); }
+        pintar();
+        const t2 = document.querySelector("#capTxt"), s2 = document.querySelector("#capCat");
+        if (t2) t2.value = escrito; if (s2) s2.value = n;
       }
     };
   }
 
   const exp = v.querySelector("#btnExp");
-  if (exp) exp.onclick = () => {
-    const b = new Blob([JSON.stringify(S,null,2)], { type:"application/json" });
+  if (exp) exp.onclick = async () => {
+    const nombre = `respaldo-cuatro-listas-${hoyISO()}.json`, datos = JSON.stringify(S,null,2);
+    if (Nube.hay){
+      try{ await descargas.save({ filename:nombre, data:datos }); aviso("Respaldo exportado.", false); }
+      catch(e){ if (!e || e.code !== "declined") aviso("Aquí no se puede guardar el archivo. Abre esta página en el navegador de tu PC.", false); }
+      return;
+    }
+    const b = new Blob([datos], { type:"application/json" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(b); a.download = `respaldo-cuatro-listas-${hoyISO()}.json`;
+    a.href = URL.createObjectURL(b); a.download = nombre;
     document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
   };
   const imp = v.querySelector("#btnImp"), file = v.querySelector("#fileImp");
@@ -835,28 +1051,35 @@ function conectar(){
   if (file) file.onchange = e => {
     const f = e.target.files[0]; if(!f) return;
     const r = new FileReader();
-    r.onload = () => {
-      try{
-        const d = JSON.parse(r.result);
-        if (!d || !Array.isArray(d.tareas)) throw new Error("formato");
-        if (!confirm("Esto reemplaza los datos de este navegador por los del archivo. ¿Continuar?")) return;
-        S = Object.assign(estadoInicial(), d); guardar(); pintar(); aviso("Respaldo importado.", false);
-      }catch(err){ alert("Ese archivo no es un respaldo válido de esta app."); }
-    };
+    r.onload = () => { importar(r.result); file.value = ""; };
     r.readAsText(f);
   };
 }
 
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  Compras.salir();
-  vista = b.dataset.ir;
-  if (vista !== "hoy"){ S.verEntrantes = false; S.verObjs = false; }
+function irA(v){
+  if (!TITULOS[v]) return;
+  Compras.salir(); vista = v;
+  if (v !== "hoy"){ S.verEntrantes = false; S.verObjs = false; }
   pintar();
-});
+}
+const delEnlace = () => location.hash.slice(1);
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { irA(b.dataset.ir); try{ location.hash = b.dataset.ir; }catch(e){} });
+addEventListener("hashchange", () => { if (delEnlace() !== vista) irA(delEnlace()); });
 document.getElementById("toastUndo").onclick = revertir;
 
 /* ---------- arranque ---------- */
+let descargas = null;
 (async () => {
+  if (Object.hasOwn(TITULOS, delEnlace())) vista = delEnlace();
+  if (Nube.hay){
+    claude.use("downloads").then(d => { descargas = d; }, () => {});
+    const hot = window.claude.hot, val = i => { const e = document.getElementById(i); return e ? e.value : ""; };
+    if (hot && hot.snapshot) hot.snapshot(() => ({ vista, cap:val("capTxt"), com:val("cTxt") }));
+    Nube.iniciar(); pintar();
+    if (hot && hot.ready) hot.ready(d => { if (!d) return; if (Object.hasOwn(TITULOS, d.vista || "")) irA(d.vista);
+      [["capTxt",d.cap],["cTxt",d.com]].forEach(([i,v]) => { const e = document.getElementById(i); if (e && v && !e.value) e.value = v; }); });
+    return;
+  }
   const g = await Almacen.leer();
   if (g && Array.isArray(g.tareas)) S = Object.assign(estadoInicial(), g);
   S.verEntrantes = false; S.verObjs = false; S.verTodas = false;
