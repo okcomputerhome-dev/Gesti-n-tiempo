@@ -111,10 +111,31 @@ button.mini.rojo:hover{color:var(--lapiz-rojo)}
 .norte-grid label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);margin:10px 0 4px}
 /* nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom)}
-.nav-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 nav button{border:none;border-radius:0;border-top:2.5px solid transparent;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);padding:11px 2px 12px;min-height:52px}
 nav button[aria-current=page]{color:var(--ink);border-top-color:var(--marca);background:var(--ficha)}
 nav .pin{display:block;font-family:var(--sans);font-size:16px;line-height:1.1;margin-bottom:3px}
+@media (max-width:480px){nav button{letter-spacing:0;padding-left:0;padding-right:0}}
+@media (max-width:350px){nav button{font-size:9px}}
+/* compras */
+#cMic{width:100%;min-height:64px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--marca);color:#1e2a22;border:0;font-size:19px;font-weight:600}
+#cMic svg{width:26px;height:26px}
+#cMic.on{background:var(--lapiz-rojo);color:#fff}
+@media (prefers-color-scheme:dark){#cMic.on{color:#161d19}}
+#cEstado{margin:0 0 10px;overflow-wrap:anywhere}
+#cEstado:empty{display:none}
+#cEstado.vivo{font-family:var(--serif);font-size:20px;line-height:1.3}
+#cForm,.compra form{display:flex;gap:6px;margin-top:8px}
+#cForm input,.compra form input{flex:1;min-width:0;font-size:16px}
+#cForm button,.compra form button{flex:none}
+.compra{display:flex;align-items:center;gap:2px;padding:4px}
+.compra label{flex:1;min-width:0;display:flex;align-items:center;gap:11px;min-height:46px;padding:4px 8px;cursor:pointer}
+.compra form{flex:1;margin:0;padding:4px}
+.compra .txt{flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere}
+.compra .cant{flex:none;max-width:45%;background:var(--marca);color:#1e2a22;border-radius:2px 7px 3px 8px;padding:1px 8px;font-weight:600}
+.compra.hecha .cant{background:none;color:var(--ink-mute);font-weight:400}
+.compra .ico{border-color:transparent;color:var(--ink-soft);width:42px;min-height:44px;padding:0;flex:none;display:grid;place-items:center}
+.compra .ico svg{width:20px;height:20px}
 /* modal */
 .fondo{position:fixed;inset:0;background:rgba(20,28,22,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .modal{background:var(--paper);border:1px solid var(--ink);border-radius:var(--r) var(--r) 0 0;width:100%;max-width:600px;max-height:88vh;overflow:auto;padding:16px}
@@ -136,6 +157,16 @@ nav .pin{display:block;font-family:var(--sans);font-size:16px;line-height:1.1;ma
     <div class="norte-strip oculto" id="norteStrip"></div>
   </header>
   <main id="vista" aria-live="polite"></main>
+  <section id="compras" class="oculto" aria-label="Lista de compras">
+    <p id="cEstado" aria-live="polite"></p>
+    <button id="cMic" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Hablar</span></button>
+    <form id="cForm"><input type="text" id="cTxt" aria-label="Escribir producto" placeholder="O escribe: huevos, café" autocomplete="off"><button type="submit">Anotar</button></form>
+    <div class="rot">Por comprar <span class="n" id="cCuenta">0</span></div>
+    <div id="cPend"></div>
+    <div id="cVacio" class="vacio"><p>«Hay que comprar leche, pan y dos kilos de arroz»</p><p class="nota">Toca Hablar y dilo así. Cada producto se anota por separado.</p></div>
+    <button id="cCopiar" type="button">Copiar lista</button>
+    <div id="cSecH"><div class="rot">Ya comprado <button class="mini" id="cVaciar" type="button">vaciar</button></div><div id="cHechos"></div></div>
+  </section>
 </div>
 
 <nav aria-label="Secciones">
@@ -143,6 +174,7 @@ nav .pin{display:block;font-family:var(--sans);font-size:16px;line-height:1.1;ma
     <button data-ir="hoy"><span class="pin">▣</span>Hoy</button>
     <button data-ir="cuadrante"><span class="pin">⊞</span>Cuadrante</button>
     <button data-ir="todas"><span class="pin">≡</span>Todas</button>
+    <button data-ir="compras"><span class="pin">⊕</span>Compras</button>
     <button data-ir="cierre"><span class="pin">◐</span>Cierre</button>
     <button data-ir="registro"><span class="pin">✓</span>Registro</button>
   </div>
@@ -191,6 +223,7 @@ function estadoInicial(){
   return {
     v: 1,
     tareas: [],
+    compras: [],
     cats: ["Licitaciones / TDR","Cotizaciones","Marcas y distribuidores","Reportes a Gerencia","Administrativo","Personal"],
     norte: { semana:"", mes:"", trimestre:"" },
     destinoCaptura: "hoy",
@@ -248,6 +281,9 @@ function completar(id){
 }
 function revertir(){
   if(!ultimaAccion) return;
+  if (ultimaAccion.tipo === "compras"){
+    S.compras = ultimaAccion.antes; ultimaAccion = null; guardar(); Compras.pintar(); ocultarAviso(); return;
+  }
   const t = T(ultimaAccion.id);
   if (t && ultimaAccion.tipo === "completar") Object.assign(t, ultimaAccion.antes);
   ultimaAccion = null; guardar(); pintar(); ocultarAviso();
@@ -573,8 +609,145 @@ function abrirSelector(slot, dia){
   setTimeout(() => host.querySelector("#selNueva").focus(), 40);
 }
 
+/* ---------- compras por voz ---------- */
+const Compras = (() => {
+const $=i=>document.getElementById(i);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+const NUM={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,quince:15,veinte:20,treinta:30,cuarenta:40,cincuenta:50,cien:100,medio:"½",media:"½"};
+const UNI="kilos?|kg|gramos?|gr?|litros?|l|ml|docenas?|paquetes?|bolsas?|cajas?|latas?|botellas?|frascos?|tarros?|unidad(?:es)?|barras?|rollos?|sobres?|sacos?|manos?|atados?|potes?|galones?|galón|pares?|par|metros?|libras?|six ?packs?|cuartos?";
+const VERBO="c[oó]mpr(?:ar(?:me|le|les|nos)?|a(?:me|nos)?|en|emos)";
+const B="(?<![\\p{L}\\p{N}])",E="(?![\\p{L}\\p{N}])";
+const rx=(s,f="iu")=>new RegExp(s,f);
+const ORDEN=rx(`^.*?${B}(?:(?:hay|tengo|tenemos|tienes) que|necesit(?:o|amos)|quiero|quisiera|debo|falta(?:ría)?(?:n)?|(?:se )?acab(?:ó|aron)|no (?:hay|tengo|tenemos|quedan?)|an[oó]ta(?:r|me)?|ap[uú]nta(?:r|me)?|agr[eé]ga(?:r|me)?|añ[aá]de(?:me)?|añadir|pon(?:me|er)?|acu[ée]rda(?:me|te)|recu[ée]rda(?:me)?|${VERBO})${E}`);
+const RELLENO=rx(`^(?:${VERBO}|de|que|a la lista|en la lista|también|además|luego|después|por favor|porfa|oye|ya|y|e|me|nos|eh+|este|pues|bueno|hay|traer|llevar)${E}[\\s:]*`);
+const FIN=rx(`[\\s,]*${B}(?:por favor|porfa|gracias|(?:a|en) la lista|también)$`);
+function separar(t){
+  return t.replace(/(\d),(\d)/g,"$1.$2").replace(/[.;:!?¡¿\n]+(?=\s|$|[¡¿])/g,",").replace(/[¡¿«»"]/g," ")
+    .replace(rx(`(${B}(?:\\d+|${Object.keys(NUM).join("|")})(?:\\s*(?:${UNI}))?)\\s+y\\s+(medi[oa]|cuarto)${E}`,"giu"),"$1 Y½$2")
+    .split(rx(`,|${B}(?:y|e|también|además|más)${E}`,"giu"))
+    .map(s=>s.replace(/ Y½/g," y ").trim()).filter(Boolean);
+}
+function producto(s){
+  let p;
+  s=s.replace(ORDEN,"").trim();
+  do{p=s;s=s.replace(RELLENO,"").replace(FIN,"").trim()}while(s!==p);
+  let q="",m=s.match(rx(`^(\\d+(?:[.,/]\\d+)?|${Object.keys(NUM).join("|")})(\\s+y\\s+(?:medi[oa]|cuarto))?(?:\\s*(${UNI})${E})?(\\s+y\\s+(?:medi[oa]|cuarto))?(?:\\s+de(?=\\s))?\\s+(.+)$`));
+  if(m){
+    const fr=m[2]||m[4],n=NUM[m[1].toLowerCase()]??m[1];
+    const f=fr?(/cuarto/i.test(fr)?"¼":"½"):"";
+    q=[n+(f&&" "+f),m[3]].filter(Boolean).join(" ").toLowerCase();s=m[5];
+  }
+  s=s.replace(/^(?:el|la|los|las|unos|unas|algo de|más)\s+/i,"").replace(/^[\s,.]+|[\s,.]+$/g,"").slice(0,120);
+  return s&&/[\p{L}]/u.test(s)?{n:s[0].toUpperCase()+s.slice(1),q}:null;
+}
+/* "ya compré X" marca; "borra X" quita; lo demás anota */
+function entender(t){
+  const mk=t.match(rx(`^.*?${B}ya (?:compré|compramos|tengo|tenemos)${E}(.*)$`)),
+        bo=t.match(rx(`^\\s*(?:borra|borrar|quita|quitar|elimina|eliminar|saca)${E}(.*)$`));
+  return {accion:mk?"marcar":bo?"borrar":"anotar",cosas:separar((mk||bo)?.[1]??t).map(producto).filter(Boolean)};
+}
+const raiz=s=>norm(s).split(" ").map(w=>w.replace(/(?<=[^aeiou])es$|s$/,"")).join(" ");
+const verItem=i=>i.q?`${i.n} (${i.q})`:i.n;
+function cambiar(nueva,msg){
+  ultimaAccion={tipo:"compras",antes:S.compras};S.compras=nueva;guardar();pintarC();
+  if(msg)aviso(msg);
+}
+function procesar(t){
+  const{accion,cosas}=entender(t);
+  if(!cosas.length){aviso(`No reconocí un producto en «${t.trim()}».`,false);return false}
+  let l=S.compras.slice(),hubo=false;const dichos=[],ya=[];
+  cosas.forEach(c=>{
+    const igual=l.filter(i=>raiz(i.n)===raiz(c.n)),o=igual.find(i=>!i.ok)||(accion==="borrar"?igual[0]:null);
+    if(accion!=="anotar"){
+      if(!o){ya.push(c.n);return}
+      l=accion==="borrar"?l.filter(i=>i!==o):l.map(i=>i===o?{...o,ok:true,h:Date.now()}:i);dichos.push(o.n);
+    }else{
+      if(o&&(!c.q||c.q===o.q)){ya.push(o.n);return}
+      const it=o?{...o,q:c.q}:{id:uid(),n:c.n,q:c.q,ok:false,h:0};
+      l=o?l.map(i=>i===o?it:i):[...l,it];dichos.push(verItem(it));
+    }
+    hubo=true;
+  });
+  const v={anotar:"Anotado",marcar:"Comprado",borrar:"Borrado"}[accion];
+  const m=[dichos.length&&`${v}: ${dichos.join(", ")}.`,ya.length&&(accion==="anotar"?"Ya estaba: ":"No está en la lista: ")+ya.join(", ")+"."].filter(Boolean).join(" ");
+  if(hubo)cambiar(l,m);else aviso(m,false);
+  return true;
+}
+
+/* pantalla */
+const LAPIZ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>',
+      EQUIS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+let editando=null;
+function fila(i){
+  if(i.id===editando)return `<div class="ficha compra"><form data-cguardar="${esc(i.id)}"><input type="text" aria-label="Editar producto" value="${esc((i.q?i.q+" ":"")+i.n)}"><button type="submit">Guardar</button></form></div>`;
+  return `<div class="ficha compra ${i.ok?"hecha":""}"><label><input class="caja" type="checkbox" data-ctic="${esc(i.id)}" ${i.ok?"checked":""}><span class="txt">${esc(i.n)}</span>${i.q?`<span class="cant">${esc(i.q)}</span>`:""}</label>
+    ${i.ok?"":`<button class="ico" type="button" data-ceditar="${esc(i.id)}" aria-label="Editar ${esc(i.n)}">${LAPIZ}</button>`}<button class="ico" type="button" data-cborrar="${esc(i.id)}" aria-label="Borrar ${esc(i.n)}">${EQUIS}</button></div>`;
+}
+function pintarC(){
+  if(!Array.isArray(S.compras))S.compras=[];
+  const p=S.compras.filter(i=>!i.ok),h=S.compras.filter(i=>i.ok).sort((a,b)=>(b.h||0)-(a.h||0));
+  if(!p.some(i=>i.id===editando))editando=null;
+  $("cPend").innerHTML=p.map(fila).join("");$("cHechos").innerHTML=h.map(fila).join("");
+  $("cCuenta").textContent=p.length;
+  $("cVacio").classList.toggle("oculto",S.compras.length>0);
+  $("cCopiar").classList.toggle("oculto",!p.length);$("cSecH").classList.toggle("oculto",!h.length);
+  if(editando)$("cPend").querySelector("form input").focus();
+}
+const C=id=>S.compras.find(i=>i.id===id);
+$("compras").addEventListener("change",e=>{
+  const o=C(e.target.dataset.ctic);if(!o)return;
+  cambiar(S.compras.map(i=>i===o?{...o,ok:!o.ok,h:Date.now()}:i),o.ok?`De vuelta en la lista: ${o.n}.`:`Comprado: ${o.n}.`);
+});
+$("compras").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ceditar){editando=b.dataset.ceditar;pintarC()}
+  const o=C(b.dataset.cborrar);if(o)cambiar(S.compras.filter(i=>i!==o),`Borrado: ${o.n}.`);
+});
+$("compras").addEventListener("keydown",e=>{if(e.key==="Escape"&&editando){editando=null;pintarC()}});
+$("compras").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="cForm"){const t=$("cTxt");if(t.value.trim()&&procesar(t.value))t.value="";t.focus();return}
+  const o=C(e.target.dataset.cguardar),p=producto(e.target.querySelector("input").value);editando=null;
+  if(o&&p)cambiar(S.compras.map(i=>i===o?{...o,...p}:i));else pintarC();
+});
+$("cVaciar").onclick=()=>{const n=S.compras.filter(i=>i.ok).length;cambiar(S.compras.filter(i=>!i.ok),`${n} ${n>1?"borrados":"borrado"}.`)};
+$("cCopiar").onclick=async()=>{
+  const t=S.compras.filter(i=>!i.ok).map(i=>"- "+(i.q?i.q+" · ":"")+i.n).join("\n");
+  try{await navigator.clipboard.writeText(t);aviso("Lista copiada.",false)}catch(e){aviso("El navegador no permitió copiar.",false)}
+};
+
+/* voz: reconocimiento del propio navegador */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let reco=null,texto="",sil;
+const estado=(t,vivo)=>{$("cEstado").textContent=t;$("cEstado").className=vivo?"vivo":""};
+const boton=()=>{$("cMic").classList.toggle("on",!!reco);$("cMic").lastElementChild.textContent=reco?"Listo, anotar":"Hablar"};
+function sinVoz(){$("cMic").classList.add("oculto");estado("Aquí no hay acceso al micrófono. Toca el campo de abajo y usa el micrófono de tu teclado.")}
+function cerrar(r,motivo){
+  if(reco!==r)return;reco=null;clearTimeout(sil);boton();estado("");
+  const t=texto.trim();texto="";
+  if(t){procesar(t);return}
+  if(["not-allowed","service-not-allowed","audio-capture"].includes(motivo))return sinVoz();
+  if(motivo==="network")return estado("El reconocimiento de voz necesita internet. Prueba otra vez o escríbelo.");
+  aviso("No escuché nada. Prueba otra vez.",false);
+}
+function parar(){const r=reco;if(!r)return;clearTimeout(sil);try{r.stop()}catch(e){}setTimeout(()=>cerrar(r,"fin"),2500)}
+$("cMic").onclick=()=>{
+  if(reco)return parar();
+  if(!SR)return sinVoz();
+  let motivo;const r=reco=new SR();texto="";r.lang="es-PE";r.interimResults=true;r.continuous=false;
+  const espera=ms=>{clearTimeout(sil);sil=setTimeout(parar,ms)};
+  r.onstart=()=>{if(reco===r){estado("Te escucho…",true);espera(9000)}};
+  r.onresult=e=>{if(reco!==r)return;texto=[...e.results].map(x=>x[0].transcript.trim()).join(" ");estado(texto,true);espera(2200)};
+  r.onerror=e=>{motivo=e.error};r.onend=()=>cerrar(r,motivo);
+  ocultarAviso();boton();estado("Abriendo micrófono…");
+  try{r.start()}catch(e){cerrar(r,"network")}
+};
+if(!SR)sinVoz();
+return{pintar:pintarC,salir:parar};
+})();
+
 /* ---------- pintar ---------- */
-const TITULOS = { hoy:"Hoy", cuadrante:"El cuadrante", todas:"Lista todas", cierre:"Cierre del día", registro:"Realizadas" };
+const TITULOS = { hoy:"Hoy", cuadrante:"El cuadrante", todas:"Lista todas", compras:"Lista de compras", cierre:"Cierre del día", registro:"Realizadas" };
 function pintar(){
   document.getElementById("titulo").textContent = TITULOS[vista];
   document.getElementById("fecha").textContent = fechaLarga(hoyISO());
@@ -582,8 +755,11 @@ function pintar(){
   if (S.norte.semana){ ns.classList.remove("oculto"); ns.textContent = "norte de la semana: " + S.norte.semana; }
   else ns.classList.add("oculto");
 
-  const v = document.getElementById("vista");
-  v.innerHTML = vista === "hoy" ? vistaHoy() : vista === "cuadrante" ? vistaCuadrante()
+  const v = document.getElementById("vista"), enCompras = vista === "compras";
+  v.classList.toggle("oculto", enCompras);
+  document.getElementById("compras").classList.toggle("oculto", !enCompras);
+  if (enCompras) Compras.pintar();
+  v.innerHTML = enCompras ? "" : vista === "hoy" ? vistaHoy() : vista === "cuadrante" ? vistaCuadrante()
               : vista === "todas" ? vistaTodas() : vista === "cierre" ? vistaCierre() : vistaRegistro();
   document.querySelectorAll("nav button").forEach(b => {
     if (b.dataset.ir === vista) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
@@ -672,6 +848,7 @@ function conectar(){
 }
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  Compras.salir();
   vista = b.dataset.ir;
   if (vista !== "hoy"){ S.verEntrantes = false; S.verObjs = false; }
   pintar();
